@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Four level bars, drawn large inside the safe zone so the icon reads at any size (see tools/icons.py). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFB454" android:pathData="M26,47h5a3,3 0 0 1 3,3v24a3,3 0 0 1 -3,3h-5a3,3 0 0 1 -3,-3v-24a3,3 0 0 1 3,-3z M43,31h5a3,3 0 0 1 3,3v40a3,3 0 0 1 -3,3h-5a3,3 0 0 1 -3,-3v-40a3,3 0 0 1 3,-3z M60,39h5a3,3 0 0 1 3,3v32a3,3 0 0 1 -3,3h-5a3,3 0 0 1 -3,-3v-32a3,3 0 0 1 3,-3z" />
+    <path android:fillColor="#3AD0C4" android:pathData="M77,55h5a3,3 0 0 1 3,3v16a3,3 0 0 1 -3,3h-5a3,3 0 0 1 -3,-3v-16a3,3 0 0 1 3,-3z" />
+</vector>

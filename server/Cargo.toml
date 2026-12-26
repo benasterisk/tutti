@@ -1,0 +1,9 @@
+[package]
+name = "tutti-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+igd-next = "0.16"
+tutti-proto = { path = "../proto" }

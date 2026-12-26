@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutti · relais</title>
+<style>
+  /* Same brown-steel rack as the musicians' console. */
+  :root {
+    --bg: #0e0c0a; --panel: #1b1713; --panel-hi: #241f19; --panel-lo: #141110; --line: #3a3128; --line-soft: #2a241d;
+    --txt: #ece3d3; --dim: #9c8f7c; --amber: #ffb454; --amber-dim: #7a5a2c; --teal: #3ad0c4; --red: #ff5040;
+    --f-label: "Barlow Condensed", "Bahnschrift", "Roboto Condensed", "Arial Narrow", sans-serif;
+    --f-mono: "Spline Sans Mono", "Cascadia Mono", "Consolas", "Roboto Mono", monospace;
+    --f-logo: "Unbounded", "Arial Black", "Segoe UI Black", "Bahnschrift", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0; min-height: 100vh; color: var(--txt); font: 500 16px/1.4 var(--f-label);
+    background: radial-gradient(120% 80% at 50% 0%, #1a1511 0%, var(--bg) 70%);
+  }
+  main { max-width: 1040px; margin: 0 auto; padding: 18px 16px 40px; display: flex; flex-direction: column; gap: 14px; }
+  header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .brand { font: 800 26px var(--f-logo); letter-spacing: .02em; color: var(--txt); }
+  .brand span { color: var(--amber); }
+  .sub { font-size: 14px; letter-spacing: .28em; text-transform: uppercase; color: var(--dim); }
+  .link { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); }
+  .led { width: 9px; height: 9px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 10px var(--teal); }
+  .led.off { background: var(--red); box-shadow: 0 0 10px var(--red); }
+
+  .module {
+    position: relative; border: 1px solid var(--line); border-radius: 10px; padding: 14px 30px 16px;
+    background: linear-gradient(180deg, var(--panel-hi), var(--panel) 40%, var(--panel-lo));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 10px 30px rgba(0,0,0,.45);
+  }
+  /* rack screws */
+  .module::before, .module::after {
+    content: ""; position: absolute; top: 50%; width: 9px; height: 9px; margin-top: -5px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #6b5f50, #1a1612 70%); box-shadow: 0 0 0 1px #000;
+  }
+  .module::before { left: 10px; } .module::after { right: 10px; }
+  h2 { margin: 0 0 10px; font: 600 13px var(--f-label); letter-spacing: .3em; text-transform: uppercase; color: var(--dim); }
+
+  .lcd {
+    border: 1px solid #000; border-radius: 6px; padding: 10px 14px; background: linear-gradient(180deg, #1d1606, #120d03);
+    box-shadow: inset 0 0 18px rgba(0,0,0,.8), 0 1px 0 rgba(255,255,255,.05); color: var(--amber); font-family: var(--f-mono);
+    text-shadow: 0 0 10px rgba(255,180,84,.35);
+  }
+  .address { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .address .lcd { flex: 1 1 200px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 22px; letter-spacing: .04em; user-select: all; }
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px 18px; }
+  .cap { margin-bottom: 5px; font: 600 11px var(--f-label); letter-spacing: .22em; text-transform: uppercase; color: var(--amber-dim); }
+  .state { display: flex; align-items: center; gap: 10px; }
+  .state b { font: 600 17px var(--f-label); letter-spacing: .1em; text-transform: uppercase; }
+  .led.wait { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+  .steps { margin: 10px 0 0; padding: 12px 14px 12px 34px; border: 1px solid var(--line-soft); border-radius: 8px; background: rgba(0,0,0,.22); color: var(--txt); font-size: 15px; line-height: 1.5; }
+  .steps li { display: list-item; margin: 4px 0; color: var(--txt); }
+  .steps code { font: 400 14px var(--f-mono); color: var(--amber); background: rgba(255,180,84,.08); padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+  .hint { margin: 8px 0 0; font-size: 14px; color: var(--dim); letter-spacing: .04em; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .stat b { display: block; font: 400 24px var(--f-mono); }
+  .stat span { font: 600 11px var(--f-label); letter-spacing: .22em; text-transform: uppercase; color: var(--amber-dim); text-shadow: none; }
+
+  .roomhead { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .roomhead h2 { margin: 0; flex: 1; color: var(--txt); letter-spacing: .2em; }
+  .roomhead h2 small { color: var(--amber); letter-spacing: .14em; font-size: 11px; margin-left: 8px; }
+  .unit {
+    display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; padding: 9px 12px; border: 1px solid var(--line-soft); border-radius: 8px;
+    background: rgba(0,0,0,.22);
+  }
+  .unit + .unit { margin-top: 6px; }
+  .unit .name { flex: 1 1 190px; min-width: 0; }
+  .unit .name b { font: 400 17px var(--f-mono); color: var(--amber); }
+  .unit .name span { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); margin-left: 8px; }
+  .unit .cell { font: 400 13px var(--f-mono); color: var(--dim); white-space: nowrap; }
+  .unit .cell b { font-weight: 400; color: var(--txt); }
+  .unit .cell.warn b { color: var(--amber); } .unit .cell.bad b { color: var(--red); }
+  .tag { font: 600 10px var(--f-label); letter-spacing: .16em; text-transform: uppercase; padding: 1px 7px; border-radius: 99px; border: 1px solid var(--line); color: var(--dim); margin-left: 6px; }
+  .tag.lock { color: var(--teal); border-color: #1f6a64; }
+  .empty { text-align: center; color: var(--dim); padding: 18px 10px; border: 1px dashed var(--line); border-radius: 8px; }
+
+  button {
+    appearance: none; cursor: pointer; min-height: 34px; padding: 0 14px; border-radius: 6px; border: 1px solid var(--line);
+    background: linear-gradient(180deg, var(--panel-hi), var(--panel-lo)); color: var(--txt);
+    font: 600 13px var(--f-label); letter-spacing: .14em; text-transform: uppercase; box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  button:hover { color: var(--red); border-color: #7a2a22; }
+  button.calm { color: var(--amber); border-color: var(--amber-dim); }
+  button.calm:hover { box-shadow: 0 0 14px rgba(255,180,84,.2); }
+  ul { margin: 0; padding: 0; list-style: none; }
+  li { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0; color: var(--dim); }
+  li b { color: var(--txt); font: 400 14px var(--f-mono); }
+  li button { margin-left: auto; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">TUT<span>TI</span></div>
+    <span class="sub" id="t-relay"></span>
+    <span class="link"><i class="led" id="dot"></i><span id="status">…</span></span>
+  </header>
+
+  <section class="module">
+    <h2 id="t-address"></h2>
+    <div class="pair">
+      <div>
+        <div class="cap" id="t-remote"></div>
+        <div class="address"><div class="lcd" id="public">–</div><button class="calm" data-copy="public"></button></div>
+      </div>
+      <div>
+        <div class="cap" id="t-local"></div>
+        <div class="address"><div class="lcd" id="address">–</div><button class="calm" data-copy="address"></button></div>
+      </div>
+    </div>
+    <p class="hint" id="hint"></p>
+  </section>
+
+  <section class="module" id="access">
+    <h2 id="t-access"></h2>
+    <div class="state"><i class="led" id="net-led"></i><b id="net-title"></b></div>
+    <p class="hint" id="net-text"></p>
+    <ol class="steps" id="net-steps" hidden></ol>
+  </section>
+
+  <section class="stats" id="stats"></section>
+  <div id="rooms"></div>
+  <section class="module" id="blocked" hidden></section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+// French for French speakers, English for everybody else.
+const FR = (navigator.language || "").toLowerCase().startsWith("fr");
+const L = (fr, en) => FR ? fr : en;
+document.documentElement.lang = FR ? "fr" : "en";
+document.title = L("Tutti · relais", "Tutti · relay");
+$("t-relay").textContent = L("relais", "relay");
+$("t-address").textContent = L("Adresse à donner aux musiciens", "Address to give to the musicians");
+$("t-remote").textContent = L("À distance (par Internet)", "Remote (over the Internet)");
+$("t-local").textContent = L("Sur place (même réseau)", "On site (same network)");
+$("t-access").textContent = L("Accès depuis Internet", "Access from the Internet");
+document.querySelectorAll("[data-copy]").forEach((b) => { b.textContent = L("Copier", "Copy"); });
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const dur = (s) => s < 60 ? s + " s" : s < 3600 ? Math.floor(s / 60) + " min" : Math.floor(s / 3600) + " h " + Math.floor(s % 3600 / 60) + " min";
+const setText = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
+
+// Whether the musicians outside can come in, and what to do when they cannot.
+let stepsShown = "";
+function renderNet(d) {
+  const n = d.net || {}, port = d.port, local = (d.addresses || [])[0] || "";
+  const withPort = (h) => h ? h + (port !== 4800 ? ":" + port : "") : "";
+  setText("public", n.external && !(n.shared && n.source === "upnp") ? withPort(n.external) : "–");
+  setText("address", local ? withPort(local) : "–");
+  $("hint").textContent = local
+    ? L("À saisir dans le champ « Serveur » de Tutti ; les invitations écrites depuis Tutti la contiennent déjà. Sur cet ordinateur lui-même : 127.0.0.1.",
+        "To type in Tutti's “Server” field; invitations written from Tutti already hold it. On this very computer: 127.0.0.1.")
+    : L("Aucun réseau détecté : branchez le câble ou le Wi-Fi.", "No network found: plug the cable in or join the Wi-Fi.");
+
+  let led = "led", title, text, manual = false;
+  if (n.shared) {
+    led = "led off"; manual = false;
+    title = L("Pas joignable depuis Internet", "Not reachable from the Internet");
+    text = L("Votre box n'a pas d'adresse publique à elle : le fournisseur d'accès la partage entre plusieurs clients (fréquent en 4G/5G), ou un second routeur est placé devant. Ouvrir des ports ici ne suffira pas. Demandez une adresse IP publique (« IP fixe », « full stack ») à votre fournisseur, ou hébergez le relais ailleurs.",
+             "Your router has no public address of its own: the provider shares one between customers (common on 4G/5G), or a second router sits in front. Opening ports here will not be enough. Ask your provider for a public IP address, or host the relay elsewhere.");
+  } else if (n.upnp === "open") {
+    title = L("Ports ouverts automatiquement", "Ports opened automatically");
+    text = L(`La box a accepté de rediriger les ports UDP ${port} et ${port + 1} vers cet ordinateur (UPnP). Rien d'autre à faire ; la redirection est renouvelée tant que le relais tourne.`,
+             `The router agreed to forward UDP ports ${port} and ${port + 1} to this computer (UPnP). Nothing else to do; the forwarding is renewed while the relay runs.`);
+  } else if (n.upnp === "searching") {
+    led = "led wait";
+    title = L("Recherche de la box…", "Looking for the router…");
+    text = "";
+  } else if (n.upnp === "off") {
+    led = "led wait"; manual = true;
+    title = L("Ouverture automatique désactivée", "Automatic opening switched off");
+    text = L("Les ports doivent être ouverts à la main dans la box :", "The ports must be opened by hand in the router:");
+  } else {
+    led = "led off"; manual = true;
+    title = L("Ouverture automatique impossible", "Automatic opening failed");
+    const why = /^in_use/.test(n.detail)
+      ? L(`le port ${n.detail.slice(7)} est déjà redirigé vers un autre appareil — un autre relais Tutti tourne peut-être dans la maison ; supprimez l'ancienne redirection dans la box, ou arrêtez l'autre relais`,
+          `port ${n.detail.slice(7)} is already forwarded to another device — another Tutti relay may be running in the house; delete the old forwarding in the router, or stop the other relay`)
+      : n.detail === "not_allowed" ? L("elle n'autorise pas cette opération", "it does not allow this operation")
+      : /^code /.test(n.detail) ? L("erreur UPnP " + n.detail.slice(5), "UPnP error " + n.detail.slice(5))
+      : n.detail;
+    text = n.upnp === "refused"
+      ? L(`La box a refusé : ${why}. Sinon, ouvrez les ports à la main :`, `The router refused: ${why}. Otherwise, open the ports by hand:`)
+      : L("La box n'a pas répondu : la fonction UPnP y est sans doute désactivée. Ouvrez les ports à la main :", "The router did not answer: its UPnP feature is probably switched off. Open the ports by hand:");
+  }
+  $("net-led").className = led;
+  setText("net-title", title);
+  setText("net-text", text);
+
+  const gate = n.gateway || (local ? local.replace(/\.\d+$/, ".1") : "192.168.1.1");
+  const alt = local ? local.replace(/\.\d+$/, ".254") : "192.168.1.254";
+  const steps = !manual || !local ? "" : (FR ? [
+    `Ouvrez l'interface de votre box ou routeur dans un navigateur : <code>http://${gate}</code>${n.gateway ? "" : ` (ou <code>http://${alt}</code> ; l'adresse figure sur l'étiquette de la box)`}.`,
+    `Cherchez la page « Redirection de ports » — selon les marques : « NAT/PAT », « Port forwarding », « Virtual server », « Gestion des ports », « Jeux et applications ».`,
+    `Créez deux règles : protocole <code>UDP</code>, port <code>${port}</code> → adresse <code>${local}</code>, port <code>${port}</code> ; puis <code>UDP</code>, port <code>${port + 1}</code> → <code>${local}</code>, port <code>${port + 1}</code>.`,
+    `Conseillé : réservez l'adresse <code>${local}</code> à cet ordinateur (« bail DHCP statique », « réservation DHCP »), sinon elle peut changer.`,
+    `Autre solution : activez « UPnP » (ou « UPnP IGD ») dans la box, puis fermez et relancez ce relais.`,
+  ] : [
+    `Open your router's settings in a browser: <code>http://${gate}</code>${n.gateway ? "" : ` (or <code>http://${alt}</code>; the address is printed on the router's label)`}.`,
+    `Look for “Port forwarding” — depending on the brand: “NAT”, “Virtual server”, “Port mapping”, “Applications & gaming”.`,
+    `Create two rules: protocol <code>UDP</code>, port <code>${port}</code> → address <code>${local}</code>, port <code>${port}</code>; then <code>UDP</code>, port <code>${port + 1}</code> → <code>${local}</code>, port <code>${port + 1}</code>.`,
+    `Recommended: reserve the address <code>${local}</code> for this computer (“static DHCP lease”, “DHCP reservation”), or it may change.`,
+    `Alternatively: turn “UPnP” (or “UPnP IGD”) on in the router, then close and restart this relay.`,
+  ]).map((x) => `<li>${x}</li>`).join("");
+  if (steps !== stepsShown) { stepsShown = steps; $("net-steps").innerHTML = steps; }
+  $("net-steps").hidden = !steps;
+}
+// Inside the relay's own window the password is given by the program; in a browser, by the browser.
+const call = (path, opts = {}) => fetch(path, { cache: "no-store", ...opts, headers: { ...(opts.headers || {}), ...(window.TUTTI_AUTH ? { Authorization: window.TUTTI_AUTH } : {}) } });
+
+async function post(path, params, question) {
+  if (question && !confirm(question)) return;
+  await call(path + "?" + new URLSearchParams(params), { method: "POST", headers: { "X-Tutti": "1" } });
+  refresh();
+}
+
+function render(d) {
+  const rooms = {};
+  for (const p of d.peers) (rooms[p.room] ||= []).push(p);
+  const names = Object.keys(rooms).sort();
+  const kbps = d.peers.reduce((a, p) => a + p.kbps, 0);
+  const inside = d.peers.filter((p) => !p.knocking).length;
+
+  renderNet(d);
+
+  $("stats").innerHTML = [
+    [names.length, names.length > 1 ? L("salons ouverts", "open rooms") : L("salon ouvert", "open room")],
+    [inside, inside > 1 ? L("entrées connectées", "inputs connected") : L("entrée connectée", "input connected")],
+    [kbps >= 1000 ? (kbps / 1000).toFixed(1) + " Mbit/s" : kbps + " kbit/s", L("débit entrant", "incoming")],
+    [dur(d.uptime), L("en marche", "running") + " · v" + esc(d.version)],
+  ].map(([v, l]) => `<div class="lcd stat"><b>${v}</b><span>${l}</span></div>`).join("");
+
+  $("rooms").innerHTML = names.length ? names.map((room) => {
+    const locked = room.startsWith("~");
+    const rows = rooms[room].map((p) => {
+      const loss = p.sent_ms + p.lost_ms > 0 ? 100 * p.lost_ms / (p.sent_ms + p.lost_ms) : 0;
+      const cls = loss > 2 ? "bad" : loss > 0.2 ? "warn" : "";
+      const tags = (p.knocking ? `<span class="tag">${L("à la porte", "at the door")}</span>` : "")
+                 + (p.sealed ? `<span class="tag lock">${L("chiffré", "encrypted")}</span>` : "")
+                 + (p.send_only ? `<span class="tag">${L("entrée supplémentaire", "extra input")}</span>` : "")
+                 + (p.echo ? `<span class="tag">${L("écho", "echo")}</span>` : "")
+                 + (p.active ? "" : `<span class="tag">${L("en attente", "pending")}</span>`);
+      return `<div class="unit">
+        <div class="name"><b>${esc(p.name)}</b><span>${esc(p.instrument)}</span>${tags}</div>
+        <div class="cell">${esc(p.addr)}</div>
+        <div class="cell"><b>${dur(p.since)}</b></div>
+        <div class="cell"><b>${p.kbps}</b> kbit/s${p.knocking || p.sealed ? "" : p.opus ? " Opus" : " PCM"}</div>
+        <div class="cell ${cls}">${L("perdu", "lost")} <b>${p.sealed ? "–" : loss.toFixed(loss < 10 ? 2 : 0) + " %"}</b>${p.rx_loss ? L(" · reçoit à <b>" + p.rx_loss + " %</b> de pertes", " · receives with <b>" + p.rx_loss + " %</b> loss") : ""}</div>
+        <button data-kick="${p.id}" data-room="${esc(room)}" data-name="${esc(p.name)}">${L("Exclure", "Kick")}</button>
+      </div>`;
+    }).join("");
+    return `<section class="module">
+      <div class="roomhead"><h2>${locked ? L("Salon protégé", "Protected room") : esc(room)}${locked ? `<small>${esc(room.slice(1, 9))}</small>` : ""}</h2><button data-close="${esc(room)}">${L("Fermer le salon", "Close the room")}</button></div>
+      ${rows}
+    </section>`;
+  }).join("") : `<section class="module"><h2>${L("Salons", "Rooms")}</h2><div class="empty">${L("Aucun musicien connecté pour l’instant.", "No musician connected yet.")}</div></section>`;
+
+  const items = d.banned.map((b) => `<li>${L("Adresse", "Address")} <b>${esc(b.ip)}</b> ${L("exclue encore", "kicked for another")} ${dur(b.left)} <button class="calm" data-unip="${esc(b.ip)}">${L("Lever", "Lift")}</button></li>`)
+    .concat(d.closed.map((c) => `<li>${L("Salon", "Room")} <b>${esc(c.room)}</b> ${L("fermé encore", "closed for another")} ${dur(c.left)} <button class="calm" data-unroom="${esc(c.room)}">${L("Rouvrir", "Reopen")}</button></li>`));
+  $("blocked").hidden = !items.length;
+  $("blocked").innerHTML = items.length ? `<h2>${L("Blocages en cours", "Current blocks")}</h2><ul>${items.join("")}</ul>` : "";
+}
+
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const d = b.dataset;
+  if (d.copy) {
+    const text = $(d.copy).textContent;
+    if (text === "–") return;
+    try { await navigator.clipboard.writeText(text); b.textContent = L("Copié", "Copied"); } catch (err) { getSelection().selectAllChildren($(d.copy)); }
+    setTimeout(() => { b.textContent = L("Copier", "Copy"); }, 1400);
+  }
+  else if (d.kick) post("/api/kick", { room: d.room, id: d.kick }, L(`Exclure ${d.name} pendant 10 minutes ? Toutes les entrées venant de la même adresse seront coupées.`, `Kick ${d.name} out for 10 minutes? Every input coming from the same address will be cut.`));
+  else if (d.close) post("/api/close", { room: d.close }, L("Fermer ce salon pendant 10 minutes ?", "Close this room for 10 minutes?"));
+  else if (d.unip) post("/api/unblock", { ip: d.unip });
+  else if (d.unroom) post("/api/unblock", { room: d.unroom });
+});
+
+async function refresh() {
+  try {
+    const r = await call("/api/state");
+    if (!r.ok) throw new Error(r.status);
+    render(await r.json());
+    $("dot").className = "led"; $("status").textContent = L("en service", "running");
+  } catch (e) {
+    $("dot").className = "led off"; $("status").textContent = L("relais arrêté", "relay stopped");
+  }
+}
+refresh();
+setInterval(refresh, 1000);
+</script>
+</body>
+</html>

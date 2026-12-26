@@ -1,0 +1,33 @@
+[package]
+name = "tutti"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+tutti-core = { path = "../core" }
+tutti-ui = { path = "../ui" }
+tao = "0.30"
+wry = "0.46"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+muda = "0.15"
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+[features]
+asio = ["tutti-core/asio", "tutti-ui/asio"]
+jack = ["tutti-core/jack", "tutti-ui/jack"]
+
+[[bin]]
+name = "tutti"
+path = "src/main.rs"
+
+[[bin]]
+name = "tutti-cli"
+path = "src/cli.rs"
+
+[[bin]]
+name = "tutti-relais"
+path = "src/relay.rs"

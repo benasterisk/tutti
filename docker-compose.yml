@@ -1,0 +1,14 @@
+services:
+  tutti:
+    build: .
+    image: tutti-server:latest
+    container_name: tutti
+    # Host networking: no NAT or proxy between the socket and the wire.
+    network_mode: host
+    environment:
+      TUTTI_PORT: "4800"
+      # Administration page: local network only. TUTTI_ADMIN_PASSWORD is in .env.
+      TUTTI_ADMIN_BIND: "${TUTTI_ADMIN_BIND:-127.0.0.1}"
+      TUTTI_ADMIN_PORT: "4880"
+    env_file: .env
+    restart: unless-stopped

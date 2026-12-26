@@ -1,0 +1,152 @@
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+//! The relay with a window: starts `tutti-server` (found next to this program)
+//! without a console and shows its administration page. Closing the window
+//! stops the relay.
+
+use std::path::PathBuf;
+use std::process::{Child, Command};
+use tao::dpi::LogicalSize;
+use tao::event::{Event, WindowEvent};
+use tao::event_loop::{ControlFlow, EventLoop};
+use tao::window::WindowBuilder;
+use wry::{WebContext, WebViewBuilder};
+
+fn folder() -> PathBuf {
+    std::env::current_exe().ok().and_then(|p| p.parent().map(PathBuf::from)).unwrap_or_default()
+}
+
+/// Where this user's settings live (on macOS the program's own folder is inside a
+/// signed bundle and must not be written to).
+fn settings_dir() -> PathBuf {
+    if cfg!(target_os = "macos") {
+        if let Some(home) = std::env::var_os("HOME") {
+            return PathBuf::from(home).join("Library/Application Support/Tutti");
+        }
+    }
+    if cfg!(windows) {
+        return std::env::var_os("LOCALAPPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir).join("Tutti");
+    }
+    // Linux and the others: the XDG data folder.
+    std::env::var_os("XDG_DATA_HOME")
+        .map(PathBuf::from)
+        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/share")))
+        .unwrap_or_else(std::env::temp_dir)
+        .join("Tutti")
+}
+
+/// The administration password: kept in a file (next to the program on Windows), so the
+/// page can also be opened in a browser on this computer; made at random the first time.
+fn password() -> String {
+    // On Windows the program sits in a folder of the user's; elsewhere it is installed read-only.
+    let dir = if cfg!(windows) { folder() } else { settings_dir() };
+    let _ = std::fs::create_dir_all(&dir);
+    let file = dir.join("relais-motdepasse.txt");
+    if let Ok(text) = std::fs::read_to_string(&file) {
+        let text = text.trim().to_string();
+        if !text.is_empty() {
+            return text;
+        }
+    }
+    use std::hash::{BuildHasher, Hasher};
+    let mut made = String::new();
+    while made.len() < 14 {
+        let h = std::collections::hash_map::RandomState::new().build_hasher().finish();
+        made.push_str(&format!("{h:x}"));
+    }
+    made.truncate(14);
+    let _ = std::fs::write(&file, &made);
+    made
+}
+
+fn base64(bytes: &[u8]) -> String {
+    const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::new();
+    for c in bytes.chunks(3) {
+        let n = (c[0] as u32) << 16 | (*c.get(1).unwrap_or(&0) as u32) << 8 | *c.get(2).unwrap_or(&0) as u32;
+        for i in 0..4 {
+            out.push(if i <= c.len() { T[(n >> (18 - 6 * i) & 63) as usize] as char } else { '=' });
+        }
+    }
+    out
+}
+
+fn start_server(password: &str, admin_port: u16) -> std::io::Result<Child> {
+    let mut cmd = Command::new(folder().join(if cfg!(windows) { "tutti-server.exe" } else { "tutti-server" }));
+    cmd.env("TUTTI_PORT", std::env::var("TUTTI_PORT").unwrap_or_else(|_| "4800".into()))
+        .env("TUTTI_ADMIN_PASSWORD", password)
+        .env("TUTTI_ADMIN_BIND", "127.0.0.1")
+        .env("TUTTI_ADMIN_PORT", admin_port.to_string());
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x0800_0000); // no console window
+    }
+    cmd.spawn()
+}
+
+fn message(text: &str) -> String {
+    format!(
+        "<body style='margin:0;display:grid;place-items:center;height:100vh;background:#0e0c0a;color:#ece3d3;\
+         font:18px Bahnschrift,sans-serif;text-align:center;padding:24px'><div><b style='color:#ffb454;letter-spacing:.2em'>TUTTI · RELAIS</b><p>{text}</p></div></body>"
+    )
+}
+
+fn main() {
+    linux_webkit();
+    let password = password();
+    let admin_port = 4880;
+    let auth = format!("Basic {}", base64(format!("admin:{password}").as_bytes()));
+    let mut server = start_server(&password, admin_port);
+    // A relay already running, a busy port: the server stops at once.
+    std::thread::sleep(std::time::Duration::from_millis(500));
+    let trouble = match server.as_mut() {
+        Err(e) => Some(format!("Le relais n'a pas pu démarrer : tutti-server est introuvable à côté de ce programme ({e}).")),
+        Ok(child) => match child.try_wait() {
+            Ok(Some(_)) => Some("Le relais n'a pas pu démarrer : un autre relais Tutti tourne déjà sur cet ordinateur, ou le port 4800 est occupé.".to_string()),
+            _ => None,
+        },
+    };
+
+    let event_loop = EventLoop::new();
+    let window = WindowBuilder::new()
+        .with_title("Tutti · relais")
+        .with_window_icon(tao::window::Icon::from_rgba(include_bytes!("../icon-64.rgba").to_vec(), 64, 64).ok())
+        .with_inner_size(LogicalSize::new(980.0, 680.0))
+        .with_min_inner_size(LogicalSize::new(420.0, 420.0))
+        .build(&event_loop)
+        .expect("fenêtre");
+    let data = settings_dir().join("relais");
+    let mut context = WebContext::new(Some(data));
+    let builder = WebViewBuilder::with_web_context(&mut context).with_background_color((14, 12, 10, 255));
+    let builder = match &trouble {
+        Some(text) => builder.with_html(message(text)),
+        None => {
+            builder
+                // The page's own requests carry the password too (see admin.html).
+                .with_initialization_script(&format!("window.TUTTI_AUTH = {auth:?};"))
+                .with_url(format!("http://127.0.0.1:{admin_port}/"))
+        }
+    };
+    let _webview = builder.build(&window).expect("vue web");
+
+    let mut server = server.ok();
+    event_loop.run(move |event, _, control| {
+        *control = ControlFlow::Wait;
+        if let Event::WindowEvent { event: WindowEvent::CloseRequested, .. } = event {
+            if let Some(child) = server.as_mut() {
+                let _ = child.kill();
+                let _ = child.wait();
+            }
+            *control = ControlFlow::Exit;
+        }
+    });
+}
+
+/// WebKitGTK shows an empty window with some graphics drivers and in virtual machines
+/// unless this is set; it costs nothing where it is not needed.
+fn linux_webkit() {
+    #[cfg(target_os = "linux")]
+    if std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_none() {
+        std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
+    }
+}

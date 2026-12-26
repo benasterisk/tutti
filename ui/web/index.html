@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0e0c0a">
+<title>Tutti</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- ───────────────────────── Entrée ───────────────────────── -->
+<main id="join" class="screen">
+  <section class="case module">
+    <div class="case-lid">
+      <div class="brand big" aria-label="Tutti">TUT<span>TI</span></div>
+      <p class="tagline"><span data-t="tagline1"></span><br><b data-t="tagline2"></b></p>
+      <label class="lang"><span data-t="language"></span><select id="f-lang" translate="no"></select></label>
+      <p class="serial">0.6</p>
+    </div>
+
+    <form class="patch" id="form" autocomplete="off">
+      <label class="field">
+        <span data-t="your_name"></span>
+        <input id="f-name" maxlength="24" placeholder="Mika" required>
+      </label>
+
+      <div class="field">
+        <span data-t="you_play"></span>
+        <div class="instruments" id="f-instrument" role="radiogroup"></div>
+      </div>
+
+      <div class="row">
+        <label class="field">
+          <span data-t="room"></span>
+          <div class="with-btn">
+            <input id="f-room" maxlength="24" placeholder="local" required>
+            <button type="button" class="dice" id="dice" data-tt="dice">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.3"/><circle cx="15.5" cy="15.5" r="1.3"/><circle cx="15.5" cy="8.5" r="1.3"/><circle cx="8.5" cy="15.5" r="1.3"/><circle cx="12" cy="12" r="1.3"/></svg>
+            </button>
+          </div>
+        </label>
+        <label class="field grow">
+          <span data-t="server"></span>
+          <input id="f-server" placeholder="192.168.1.10" inputmode="url" required>
+        </label>
+      </div>
+
+      <label class="switch" id="secure-row"><input type="checkbox" id="f-secure"><i></i><span><span data-t="secure"></span> <small data-t="secure_small"></small></span></label>
+
+      <details class="drawer" id="invited">
+        <summary data-t="invited"></summary>
+        <div class="drawer-body">
+          <textarea id="f-invite" rows="3" data-tp="invite_ph"></textarea>
+        </div>
+      </details>
+
+      <details class="drawer" id="drawer">
+        <summary data-t="audio_settings"></summary>
+        <div class="drawer-body">
+          <div class="desktop-only">
+            <label class="field"><span data-t="audio_system"></span><select id="f-host"></select></label>
+            <label class="field"><span data-t="input_card"></span><select id="f-input"></select></label>
+            <label class="field"><span data-t="output_card"></span><select id="f-output"></select></label>
+            <div class="row">
+              <label class="field grow"><span data-t="card_buffer"></span>
+                <select id="f-buffer"></select>
+              </label>
+              <label class="field grow"><span data-t="your_input"></span><select id="f-channel"></select></label>
+            </div>
+          </div>
+          <label class="field"><span data-t="packet_size"></span>
+            <select id="f-frame"></select>
+          </label>
+          <label class="field"><span data-t="codec"></span><select id="f-codec"></select></label>
+          <label class="switch"><input type="checkbox" id="f-echo"><i></i><span><span data-t="echo"></span> <small data-t="echo_small"></small></span></label>
+
+          <div class="desktop-only extras">
+            <span class="extras-title" data-t="extras_title"></span>
+            <div id="f-extras"></div>
+            <button type="button" class="key" id="add-extra" data-t="add_extra"></button>
+          </div>
+        </div>
+      </details>
+
+      <p class="hint" id="hint-android" data-th="hint_android" hidden></p>
+      <div class="knock-box" id="knock-box" hidden>
+        <p id="knock-text"></p>
+        <b id="knock-code"></b>
+        <button type="button" class="key" id="knock-cancel" data-t="cancel"></button>
+      </div>
+      <p class="error" id="join-error" hidden></p>
+      <button class="power" id="join-btn" type="submit"><i></i><span data-t="join"></span></button>
+    </form>
+  </section>
+</main>
+
+<!-- ───────────────────────── Le rack ───────────────────────── -->
+<main id="desk" class="screen" hidden>
+  <header class="topbar">
+    <div class="brand" aria-label="Tutti">TUT<span>TI</span></div>
+    <div class="tb-group">
+      <span class="tb-label" data-t="room"></span>
+      <div class="lcd-line" id="room-tape">–</div>
+      <div class="link" id="link"><i class="led"></i><span id="link-text"></span></div>
+    </div>
+    <div class="tb-group">
+      <button class="key" id="cam-btn" data-t="camera"></button>
+      <button class="key" id="invite" data-t="invite"></button>
+      <button class="key" id="chat-btn"><span data-t="chat"></span><b id="chat-badge" hidden>0</b></button>
+    </div>
+    <div class="tb-group"><button class="key leave" id="leave" data-t="leave"></button></div>
+  </header>
+
+  <div class="rack">
+    <section class="module master">
+      <h2>Master</h2>
+      <div class="master-body">
+        <div class="readout">
+          <div class="lcd">
+            <div class="lcd-big"><b id="lcd-ms">––</b><span>ms</span></div>
+            <div class="lcd-label" id="lcd-label"></div>
+            <div class="comfort"><i id="comfort"></i></div>
+            <div class="comfort-legend"><span data-t="tight"></span><span data-t="playable"></span><span data-t="loose"></span></div>
+          </div>
+          <dl class="lcd-lines">
+            <div><dt data-t="network"></dt><dd id="lcd-rtt">–</dd></div>
+            <div><dt data-t="sound_card"></dt><dd id="lcd-card">–</dd></div>
+            <div><dt data-t="packets"></dt><dd id="lcd-frame">–</dd></div>
+            <div><dt data-t="system"></dt><dd id="lcd-host">–</dd></div>
+          </dl>
+        </div>
+        <div class="jitter">
+          <label class="switch"><input type="checkbox" id="jitter-auto" checked><i></i><span data-t="auto_buffer"></span></label>
+          <div class="jitter-manual" id="jitter-manual" hidden>
+            <input type="range" id="jitter-ms" min="2" max="60" step="1" value="8">
+            <output id="jitter-out">8 ms</output>
+          </div>
+        </div>
+        <div class="master-out">
+          <div class="meter" id="out-meter"><i></i></div>
+          <div class="dial" id="monitor-dial"><div class="knob"></div><output></output><label data-t="monitor"></label></div>
+          <div class="dial" id="master-fader"><div class="knob"></div><output>0 dB</output><label data-t="main_out"></label></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="module" id="mine"><h2 data-t="my_inputs"></h2><div class="units" id="mine-strips"></div></section>
+    <section class="module" id="deck"><h2 data-t="track"></h2><div class="units" id="deck-strips"></div></section>
+    <section class="module" id="band"><h2 data-t="band"></h2><div class="units" id="band-strips"></div></section>
+  </div>
+</main>
+
+<aside class="chat" id="chat" hidden>
+  <header><h2 data-t="chat_title"></h2><button class="key" id="chat-close" data-t="close"></button></header>
+  <ol id="chat-lines" data-te="chat_empty"></ol>
+  <form id="chat-form"><input id="chat-text" maxlength="300" data-tp="chat_ph" autocomplete="off"><button class="key send" data-t="send"></button></form>
+</aside>
+<!-- The cameras: a floating panel here, or its own window on a computer. -->
+<aside class="vpanel" id="vpanel" hidden>
+  <header>
+    <h2 id="v-title" data-t="video"></h2>
+    <select id="cam-select" data-tt="camera" hidden></select>
+    <button class="key" id="v-flip" type="button" data-tt="camera" hidden>&#x21C4;</button>
+    <button class="key" id="v-pop" type="button" hidden>&#x29C9;</button>
+    <button class="key" id="v-size" type="button">&#x2922;</button>
+  </header>
+  <div class="vgrid" id="vgrid"></div>
+</aside>
+<div class="sheet" id="invite-sheet" hidden>
+  <div class="sheet-card">
+    <h2 data-t="invite_title"></h2>
+    <p data-t="invite_help"></p>
+    <textarea id="invite-text" rows="5" readonly></textarea>
+    <label class="switch" id="invite-ask-row" hidden><input type="checkbox" id="invite-ask"><i></i><span data-t="invite_ask"></span></label>
+    <img id="invite-qr" alt="" hidden>
+    <div class="sheet-keys"><button class="key" id="invite-close" data-t="close"></button><button class="key send" id="invite-copy" data-t="copy"></button></div>
+  </div>
+</div>
+<div class="knocks" id="knocks"></div>
+<div class="toast" id="toast" hidden></div>
+<input type="file" id="track-file" accept="audio/*,.mp3,.m4a,.aac,.flac,.wav,.aif,.aiff,.ogg,.mka" hidden>
+<script src="lang.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

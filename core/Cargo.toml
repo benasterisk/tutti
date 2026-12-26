@@ -1,0 +1,34 @@
+[package]
+name = "tutti-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+tutti-proto = { path = "../proto" }
+symphonia = { version = "0.5", default-features = false, features = ["mp3", "aac", "isomp4", "flac", "wav", "aiff", "ogg", "vorbis", "alac", "pcm", "adpcm", "mkv"] }
+
+socket2 = "0.5"
+unsafe-libopus = "0.2"
+chacha20poly1305 = "0.10"
+hkdf = "0.12"
+sha2 = "0.10"
+getrandom = "0.2"
+x25519-dalek = { version = "2", features = ["static_secrets"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_NetworkManagement_QoS", "Win32_Networking_WinSock"] }
+
+# Desktop: WASAPI / ASIO / CoreAudio / ALSA / JACK through cpal.
+[target.'cfg(not(target_os = "android"))'.dependencies]
+cpal = "0.15"
+
+# Android: Oboe directly, to ask for the low-latency path (cpal does not).
+[target.'cfg(target_os = "android")'.dependencies]
+# shared-stdcxx: Oboe is C++; its runtime (libc++_shared.so) is linked and shipped in the APK.
+oboe = { version = "0.6", features = ["shared-stdcxx"] }
+
+[features]
+# ASIO needs the Steinberg ASIO SDK and libclang at build time (see build-asio.cmd).
+asio = ["cpal/asio"]
+jack = ["cpal/jack"]
