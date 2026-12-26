@@ -41,6 +41,10 @@ pub struct Listing {
     pub status: &'static str,
     /// Set when the keeper changes something: the next announce does not wait.
     pub dirty: bool,
+    /// Rooms the keeper keeps open for everybody, with their comment: listed
+    /// even when empty, and no musician speaks for them (`room=` lines of the
+    /// settings file, name and comment separated by a tab or " | ").
+    pub fixed: Vec<(String, String)>,
     file: Option<String>,
 }
 
@@ -61,6 +65,7 @@ impl Listing {
             about: proto::tidy(&env("TUTTI_ABOUT"), MAX_ABOUT),
             status: "",
             dirty: false,
+            fixed: Vec::new(),
             file: std::env::var("TUTTI_SETTINGS").ok().filter(|f| !f.is_empty()),
         };
         if let Some(text) = l.file.as_ref().and_then(|f| std::fs::read_to_string(f).ok()) {
@@ -69,6 +74,13 @@ impl Listing {
                     Some(("public", v)) => l.public = v == "1",
                     Some(("name", v)) => l.name = proto::tidy(v, MAX_RELAY_NAME),
                     Some(("about", v)) => l.about = proto::tidy(v, MAX_ABOUT),
+                    Some(("room", v)) => {
+                        let (name, about) = v.split_once('\t').or_else(|| v.split_once(" | ")).unwrap_or((v, ""));
+                        let name = proto::tidy(name, 64);
+                        if !name.is_empty() && !name.starts_with(proto::PROTECTED) && l.fixed.len() < MAX_ROOMS {
+                            l.fixed.push((name, proto::tidy(about, proto::MAX_COMMENT)));
+                        }
+                    }
                     _ => {}
                 }
             }
@@ -79,6 +91,10 @@ impl Listing {
         l
     }
 
+    pub fn fixed(&self, room: &str) -> bool {
+        self.fixed.iter().any(|(name, _)| name == room)
+    }
+
     pub fn set(&mut self, public: bool, name: &str, about: &str) {
         self.public = public;
         self.name = proto::tidy(name, MAX_RELAY_NAME);
@@ -86,7 +102,10 @@ impl Listing {
         self.status = if public { "pending" } else { "" };
         self.dirty = true;
         if let Some(file) = &self.file {
-            let text = format!("public={}\nname={}\nabout={}\n", public as u8, self.name, self.about);
+            let mut text = format!("public={}\nname={}\nabout={}\n", public as u8, self.name, self.about);
+            for (name, about) in &self.fixed {
+                text.push_str(&format!("room={name} | {about}\n"));
+            }
             if let Err(e) = std::fs::write(file, text) {
                 println!("directory: settings not saved in {file}: {e}");
             }
@@ -114,7 +133,7 @@ fn announce_body(st: &State) -> String {
     rooms.sort_by(|a, b| a.0.cmp(b.0));
     for (name, info) in rooms.into_iter().take(MAX_ROOMS) {
         let n = inside(name);
-        if n > 0 {
+        if n > 0 || st.listing.fixed(name) {
             body.push_str(&format!("room={n}\t{}\t{}\n", name.replace(['\t', '\n'], " "), info.about));
         }
     }

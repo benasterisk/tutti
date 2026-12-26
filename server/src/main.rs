@@ -325,7 +325,7 @@ fn main() -> std::io::Result<()> {
                         });
                         if let Some((id, room)) = sender {
                             // Only the room's master speaks for it, and only an open room on a public relay is listed.
-                            if directory::master(&st.peers, &room) == Some(id) && !room.starts_with(proto::PROTECTED) {
+                            if directory::master(&st.peers, &room) == Some(id) && !room.starts_with(proto::PROTECTED) && !st.listing.fixed(&room) {
                                 let public = st.listing.public && buf[6] & proto::ROOM_PUBLIC != 0;
                                 let about = proto::tidy(&String::from_utf8_lossy(&buf[7..len]), proto::MAX_COMMENT);
                                 // The directory is told at once, not at the next minute.
@@ -375,13 +375,20 @@ fn main() -> std::io::Result<()> {
             for info in st.rooms.values_mut() {
                 info.public &= relay_public;
             }
+            // The keeper's own rooms are there even empty, public as long as the relay is.
+            for (name, about) in st.listing.fixed.clone() {
+                if st.rooms.get(&name).map(|r| r.public != relay_public).unwrap_or(true) {
+                    st.listing.dirty = true;
+                }
+                st.rooms.insert(name, directory::RoomInfo { public: relay_public, about });
+            }
             let mut names: Vec<&str> = st.peers.values().filter(|p| p.active && !p.knocking).map(|p| p.room.as_str()).collect();
             names.sort_unstable();
             names.dedup();
             for room in names {
                 let info = st.rooms.get(room);
                 let flags = if relay_public { proto::RELAY_PUBLIC } else { 0 } | if info.map(|i| i.public).unwrap_or(false) { proto::ROOM_PUBLIC } else { 0 };
-                let mut out = vec![proto::MAGIC, proto::ROOMSTATE, flags, directory::master(&st.peers, room).unwrap_or(0)];
+                let mut out = vec![proto::MAGIC, proto::ROOMSTATE, flags, if st.listing.fixed(room) { 0 } else { directory::master(&st.peers, room).unwrap_or(0) }];
                 out.extend_from_slice(info.map(|i| i.about.as_bytes()).unwrap_or(b""));
                 for (addr, p) in st.peers.iter() {
                     if p.active && !p.send_only && !p.knocking && p.room == room {
