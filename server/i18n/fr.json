@@ -76,5 +76,14 @@
   "dir_unreachable": "Refusé par l'annuaire : ce relais n'est pas joignable depuis Internet. Ouvrez d'abord les ports, voir plus haut.",
   "dir_refused": "L'annuaire n'a pas accepté ce relais.",
   "dir_offline": "Annuaire injoignable pour l'instant ; nouvel essai chaque minute.",
-  "tag_public": "public"
+  "tag_public": "public",
+  "upd_available": "Version {0} disponible",
+  "upd_do": "Mettre à jour",
+  "upd_get": "Télécharger",
+  "upd_busy": "Mise à jour en cours, redémarrage dans un instant…",
+  "upd_failed": "La mise à jour a échoué. Réessayez plus tard.",
+  "upd_h": "Mises à jour",
+  "upd_none": "Ce relais est à jour (version {0})",
+  "upd_confirm": "Des musiciens sont connectés. La mise à jour redémarre le relais et les coupe quelques secondes. Continuer ?",
+  "upd_auto": "Mettre à jour automatiquement quand le relais est vide"
 }

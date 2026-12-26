@@ -152,5 +152,10 @@
   "room_not_master": "Bara rummets värd, den som varit här längst, kan ändra detta.",
   "room_relay_private": "Det här reläet är privat: dess rum kan inte vara offentliga.",
   "room_protected": "Ett skyddat rum är alltid privat.",
-  "save": "Spara"
+  "save": "Spara",
+  "upd_available": "Version {0} finns tillgänglig",
+  "upd_do": "Uppdatera",
+  "upd_get": "Ladda ner",
+  "upd_busy": "Uppdaterar, startar om strax…",
+  "upd_failed": "Uppdateringen misslyckades. Försök igen senare."
 }

@@ -930,6 +930,7 @@ function initTalk() {
   };
   // ── the public directory: relays and rooms open to everyone ──
   $("public-btn").onclick = () => { $("public-sheet").hidden = false; drawDirectory(); };
+  $("update-btn").onclick = askUpdate;
   $("public-refresh").onclick = drawDirectory;
   $("public-close").onclick = () => { $("public-sheet").hidden = true; };
   // ── the room's master lists it in the directory, or not ──
@@ -1034,6 +1035,30 @@ function drawDesk(st) {
   $("lcd-host").textContent = st.host;
 }
 
+// ───────────────────────── updates ─────────────────────────
+
+// A new version is out: the join screen says so. One click fetches it and starts
+// the program again; where the program cannot replace itself, the click opens the file.
+let updateLink = "";
+function drawUpdate(u) {
+  const band = $("update-band");
+  if (!band) return;
+  band.hidden = !(u && u.latest && u.mode);
+  if (band.hidden) return;
+  updateLink = u.link || "";
+  const busy = u.phase === "busy" || u.phase === "done";
+  $("update-text").textContent = u.phase === "failed" ? t("upd_failed") : busy ? t("upd_busy") : t("upd_available", u.latest);
+  $("update-btn").textContent = u.mode === "auto" ? t("upd_do") : t("upd_get");
+  $("update-btn").hidden = busy;
+}
+function askUpdate() {
+  // On a phone the browser fetches the file, and Android asks before installing it.
+  if (window.TuttiHost && window.TuttiHost.open && updateLink) { try { window.TuttiHost.open(updateLink); } catch (e) {} return; }
+  $("update-btn").hidden = true;
+  $("update-text").textContent = t("upd_busy");
+  api("/api/update", {}).catch(() => {});
+}
+
 // ───────────────────────── main loop ─────────────────────────
 
 let joined = null;
@@ -1043,6 +1068,7 @@ async function refresh() {
   try { st = await api("/api/state"); } catch (e) { return; }
   document.body.classList.toggle("android", st.platform === "android");
   $("hint-android").hidden = st.platform !== "android";
+  drawUpdate(st.update);
   if (st.joined !== joined) {
     joined = st.joined;
     // Android keeps the app alive in the background only while a rehearsal is on.

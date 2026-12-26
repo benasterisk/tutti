@@ -76,5 +76,14 @@
   "dir_unreachable": "Nekat av katalogen: det här reläet kan inte nås från internet. Öppna portarna först, se ovan.",
   "dir_refused": "Katalogen godkände inte det här reläet.",
   "dir_offline": "Katalogen kan inte nås just nu; nytt försök varje minut.",
-  "tag_public": "offentligt"
+  "tag_public": "offentligt",
+  "upd_available": "Version {0} finns tillgänglig",
+  "upd_do": "Uppdatera",
+  "upd_get": "Ladda ner",
+  "upd_busy": "Uppdaterar, startar om strax…",
+  "upd_failed": "Uppdateringen misslyckades. Försök igen senare.",
+  "upd_h": "Uppdateringar",
+  "upd_none": "Detta relä är uppdaterat (version {0})",
+  "upd_confirm": "Musiker är anslutna. Uppdateringen startar om reläet och bryter dem i några sekunder. Fortsätta?",
+  "upd_auto": "Uppdatera automatiskt när reläet är tomt"
 }

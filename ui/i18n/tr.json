@@ -152,5 +152,10 @@
   "room_not_master": "Bunu yalnızca odanın yöneticisi, yani en uzun süredir odada olan kişi değiştirebilir.",
   "room_relay_private": "Bu aktarıcı özel: odaları herkese açık olamaz.",
   "room_protected": "Korumalı bir oda her zaman özel kalır.",
-  "save": "Kaydet"
+  "save": "Kaydet",
+  "upd_available": "{0} sürümü yayında",
+  "upd_do": "Güncelle",
+  "upd_get": "İndir",
+  "upd_busy": "Güncelleniyor, birazdan yeniden başlayacak…",
+  "upd_failed": "Güncelleme başarısız oldu. Daha sonra yeniden deneyin."
 }

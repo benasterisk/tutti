@@ -77,7 +77,9 @@ fn start_server(password: &str, admin_port: u16) -> std::io::Result<Child> {
         .env("TUTTI_ADMIN_BIND", "127.0.0.1")
         // Where the relay keeps what its keeper decides (public or private, its name).
         .env("TUTTI_SETTINGS", settings_dir().join("relais-reglages.txt"))
-        .env("TUTTI_ADMIN_PORT", admin_port.to_string());
+        .env("TUTTI_ADMIN_PORT", admin_port.to_string())
+        // Once updated, the relay leaves with a code and this window starts everything again.
+        .env("TUTTI_KEEPER", "window");
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -164,7 +166,14 @@ fn main() {
 
     let mut server = server.ok();
     event_loop.run(move |event, _, control| {
-        *control = ControlFlow::Wait;
+        *control = ControlFlow::WaitUntil(std::time::Instant::now() + std::time::Duration::from_millis(500));
+        // The relay has just updated itself and this program with it: start again, the new one.
+        if let Some(Ok(Some(status))) = server.as_mut().map(|c| c.try_wait()) {
+            if status.code() == Some(tutti_update::RESTART_CODE) {
+                tutti_update::relaunch();
+            }
+            server = None;
+        }
         if let Event::UserEvent(title) = &event {
             if title.starts_with("Tutti") {
                 window.set_title(title);

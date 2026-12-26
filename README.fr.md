@@ -223,3 +223,12 @@ Limites : pas de modération des noms et commentaires autre qu'une liste d'adres
 
 La fenêtre du relais est en 20 langues : dictionnaires `server/i18n/<code>.json`, puis
 `python tools/relay_i18n.py`.
+
+## Mises à jour et salons permanents (0.8)
+
+- **Mises à jour.** Chaque version publie `tutti-update.txt`, un manifeste avec le numéro de version et l'empreinte SHA-256 de chaque fichier, signé par une clé Ed25519 dont la partie privée reste sur l'ordinateur de celui qui publie (`update/src/lib.rs` contient la partie publique). Les clients et les relais le lisent dans la dernière version de GitHub au démarrage puis toutes les six heures. Un manifeste qui n'est pas signé par cette clé, ou un fichier dont l'empreinte diffère, n'est pas installé.
+- **Client.** L'écran d'entrée affiche « Version X disponible ». Sous Windows, macOS et avec le tar.gz Linux, un clic télécharge la nouvelle version, la met en place et relance le programme. Installé par le .deb, le clic ouvre la page de téléchargement ; sur Android il ouvre l'APK dans le navigateur et Android demande avant d'installer.
+- **Relais.** La page du relais a un module « Mises à jour ». Par défaut le relais se met à jour tout seul quand il est vide (interrupteur dans la page, `autoupdate=0` dans le fichier de réglages) ; avec des musiciens présents il attend, ou le gardien clique et confirme. Dans Docker le relais ne se remplace pas lui-même : tirer l'image `ghcr.io/benasterisk/tutti-relais`, construite à chaque version, ou reconstruire.
+- **Désactiver.** `TUTTI_UPDATE=off` empêche le programme de chercher des versions.
+- **Publier.** `python tools/release.py` écrit le manifeste signé et `SHA256SUMS.txt` à partir des fichiers de `dist/`.
+- **Salons permanents.** Dans le fichier de réglages du relais, des lignes `room=nom | commentaire` déclarent des salons que l'annuaire public liste même vides ; aucun musicien ne peut les modifier.

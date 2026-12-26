@@ -45,6 +45,8 @@ pub struct Listing {
     /// even when empty, and no musician speaks for them (`room=` lines of the
     /// settings file, name and comment separated by a tab or " | ").
     pub fixed: Vec<(String, String)>,
+    /// The relay installs a new version by itself when nobody is in (`autoupdate=` line).
+    pub auto_update: bool,
     file: Option<String>,
 }
 
@@ -66,6 +68,7 @@ impl Listing {
             status: "",
             dirty: false,
             fixed: Vec::new(),
+            auto_update: true,
             file: std::env::var("TUTTI_SETTINGS").ok().filter(|f| !f.is_empty()),
         };
         if let Some(text) = l.file.as_ref().and_then(|f| std::fs::read_to_string(f).ok()) {
@@ -74,6 +77,7 @@ impl Listing {
                     Some(("public", v)) => l.public = v == "1",
                     Some(("name", v)) => l.name = proto::tidy(v, MAX_RELAY_NAME),
                     Some(("about", v)) => l.about = proto::tidy(v, MAX_ABOUT),
+                    Some(("autoupdate", v)) => l.auto_update = v != "0",
                     Some(("room", v)) => {
                         let (name, about) = v.split_once('\t').or_else(|| v.split_once(" | ")).unwrap_or((v, ""));
                         let name = proto::tidy(name, 64);
@@ -101,8 +105,17 @@ impl Listing {
         self.about = proto::tidy(about, MAX_ABOUT);
         self.status = if public { "pending" } else { "" };
         self.dirty = true;
+        self.save();
+    }
+
+    pub fn set_auto_update(&mut self, on: bool) {
+        self.auto_update = on;
+        self.save();
+    }
+
+    fn save(&self) {
         if let Some(file) = &self.file {
-            let mut text = format!("public={}\nname={}\nabout={}\n", public as u8, self.name, self.about);
+            let mut text = format!("public={}\nname={}\nabout={}\nautoupdate={}\n", self.public as u8, self.name, self.about, self.auto_update as u8);
             for (name, about) in &self.fixed {
                 text.push_str(&format!("room={name} | {about}\n"));
             }

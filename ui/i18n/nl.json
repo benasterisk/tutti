@@ -152,5 +152,10 @@
   "room_not_master": "Alleen de gastheer van de ruimte, wie er het langst is, kan dit wijzigen.",
   "room_relay_private": "Deze relay is privé: de ruimtes ervan kunnen niet openbaar zijn.",
   "room_protected": "Een beveiligde ruimte blijft altijd privé.",
-  "save": "Opslaan"
+  "save": "Opslaan",
+  "upd_available": "Versie {0} beschikbaar",
+  "upd_do": "Bijwerken",
+  "upd_get": "Downloaden",
+  "upd_busy": "Bezig met bijwerken, herstart zo meteen…",
+  "upd_failed": "Het bijwerken is mislukt. Probeer het later opnieuw."
 }

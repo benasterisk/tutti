@@ -7,6 +7,7 @@ license.workspace = true
 [dependencies]
 tutti-core = { path = "../core" }
 tutti-ui = { path = "../ui" }
+tutti-update = { path = "../update" }
 tao = "0.30"
 wry = "0.46"
 

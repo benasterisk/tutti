@@ -152,5 +152,10 @@
   "room_not_master": "Seul le maître du salon, le plus ancien présent, peut changer cela.",
   "room_relay_private": "Ce relais est privé : ses salons ne peuvent pas être publics.",
   "room_protected": "Un salon protégé reste toujours privé.",
-  "save": "Enregistrer"
+  "save": "Enregistrer",
+  "upd_available": "Version {0} disponible",
+  "upd_do": "Mettre à jour",
+  "upd_get": "Télécharger",
+  "upd_busy": "Mise à jour en cours, redémarrage dans un instant…",
+  "upd_failed": "La mise à jour a échoué. Réessayez plus tard."
 }

@@ -76,5 +76,14 @@
   "dir_unreachable": "Vom Verzeichnis abgelehnt: Dieses Relay ist aus dem Internet nicht erreichbar. Öffne zuerst die Ports, siehe oben.",
   "dir_refused": "Das Verzeichnis hat dieses Relay nicht angenommen.",
   "dir_offline": "Verzeichnis momentan nicht erreichbar; neuer Versuch jede Minute.",
-  "tag_public": "öffentlich"
+  "tag_public": "öffentlich",
+  "upd_available": "Version {0} verfügbar",
+  "upd_do": "Aktualisieren",
+  "upd_get": "Herunterladen",
+  "upd_busy": "Aktualisierung läuft, Neustart in Kürze…",
+  "upd_failed": "Die Aktualisierung ist fehlgeschlagen. Bitte später erneut versuchen.",
+  "upd_h": "Aktualisierungen",
+  "upd_none": "Dieses Relay ist aktuell (Version {0})",
+  "upd_confirm": "Es sind Musiker verbunden. Die Aktualisierung startet das Relay neu und unterbricht sie für einige Sekunden. Fortfahren?",
+  "upd_auto": "Automatisch aktualisieren, wenn das Relay leer ist"
 }

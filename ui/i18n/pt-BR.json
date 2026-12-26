@@ -152,5 +152,10 @@
   "room_not_master": "Só o anfitrião da sala, quem está nela há mais tempo, pode mudar isso.",
   "room_relay_private": "Este relay é privado: as salas dele não podem ser públicas.",
   "room_protected": "Uma sala protegida é sempre privada.",
-  "save": "Salvar"
+  "save": "Salvar",
+  "upd_available": "Versão {0} disponível",
+  "upd_do": "Atualizar",
+  "upd_get": "Baixar",
+  "upd_busy": "Atualizando, reinício em instantes…",
+  "upd_failed": "A atualização falhou. Tente novamente mais tarde."
 }

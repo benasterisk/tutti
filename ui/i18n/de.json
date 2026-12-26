@@ -152,5 +152,10 @@
   "room_not_master": "Nur die Raumleitung – wer am längsten dabei ist – kann das ändern.",
   "room_relay_private": "Dieses Relay ist privat: Seine Räume können nicht öffentlich sein.",
   "room_protected": "Ein geschützter Raum bleibt immer privat.",
-  "save": "Speichern"
+  "save": "Speichern",
+  "upd_available": "Version {0} verfügbar",
+  "upd_do": "Aktualisieren",
+  "upd_get": "Herunterladen",
+  "upd_busy": "Aktualisierung läuft, Neustart in Kürze…",
+  "upd_failed": "Die Aktualisierung ist fehlgeschlagen. Bitte später erneut versuchen."
 }

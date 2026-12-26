@@ -38,8 +38,9 @@
   .switch input:focus-visible + i { outline: 2px solid var(--amber); outline-offset: 2px; }
   .switch small { color: var(--dim); font-weight: 500; }
   #listing input:not([type]) { width: 100%; box-sizing: border-box; font: 500 16px var(--f-label); color: var(--txt); background: #0c0a08; border: 1px solid var(--line); border-radius: 6px; padding: 9px 10px; }
+  #update .state { margin-bottom: 12px; flex-wrap: wrap; }
   #listing .state { margin-top: 12px; flex-wrap: wrap; }
-  #listing .state b { font-weight: 500; flex: 1 1 240px; text-transform: none; letter-spacing: 0; font-size: 15px; color: var(--txt); }
+  #update .state b, #listing .state b { font-weight: 500; flex: 1 1 240px; text-transform: none; letter-spacing: 0; font-size: 15px; color: var(--txt); }
   .roomhead p { margin: 2px 0 0; color: var(--dim); font-size: 14px; flex-basis: 100%; }
   .led { width: 9px; height: 9px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 10px var(--teal); }
   .led.off { background: var(--red); box-shadow: 0 0 10px var(--red); }
@@ -149,6 +150,12 @@
       <div><div class="cap" data-t="dir_about"></div><input id="dir-about" maxlength="120" autocomplete="off"></div>
     </div>
     <div class="state"><i class="led" id="dir-led"></i><b id="dir-status"></b><button class="calm" id="dir-save" data-t="dir_save" hidden></button></div>
+  </section>
+
+  <section class="module" id="update">
+    <h2 data-t="upd_h"></h2>
+    <div class="state"><i class="led" id="upd-led"></i><b id="upd-text"></b><button class="calm" id="upd-btn" hidden></button></div>
+    <label class="switch"><input type="checkbox" id="upd-auto"><i></i><span><b data-t="upd_auto"></b></span></label>
   </section>
 
   <section class="stats" id="stats"></section>
@@ -276,6 +283,27 @@ $("dir-save").onclick = async () => {
   refresh();
 };
 
+// Updates: what is out, and whether the relay takes it by itself when nobody is in.
+let updateSeen = null;
+function renderUpdate(d) {
+  const u = d.update || {};
+  updateSeen = u;
+  const out = !!(u.latest && u.mode), busy = u.phase === "busy";
+  $("upd-led").className = !out ? "led" : u.phase === "failed" ? "led off" : "led wait";
+  setText("upd-text", !out ? t("upd_none", d.version) : u.phase === "failed" ? t("upd_failed") : busy ? t("upd_busy") : t("upd_available", u.latest));
+  setText("upd-btn", u.mode === "auto" ? t("upd_do") : t("upd_get"));
+  $("upd-btn").hidden = !out || busy;
+  if (document.activeElement !== $("upd-auto")) $("upd-auto").checked = !!d.auto_update;
+}
+$("upd-btn").onclick = () => {
+  const u = updateSeen || {};
+  // In a browser the file is fetched by the browser; in the relay's window, the relay opens it.
+  if (u.mode === "manual" && !window.TUTTI_AUTH) { window.open(u.link, "_blank", "noopener"); return; }
+  const inside = last ? last.peers.filter((p) => !p.knocking).length : 0;
+  post("/api/update", {}, u.mode === "auto" && inside ? t("upd_confirm") : "");
+};
+$("upd-auto").onchange = () => post("/api/update", { auto: $("upd-auto").checked ? "1" : "0" });
+
 // Inside the relay's own window the password is given by the program; in a browser, by the browser.
 const call = (path, opts = {}) => fetch(path, { cache: "no-store", ...opts, headers: { ...(opts.headers || {}), ...(window.TUTTI_AUTH ? { Authorization: window.TUTTI_AUTH } : {}) } });
 
@@ -296,6 +324,7 @@ function render(d) {
 
   renderNet(d);
   renderListing(d.listing || {});
+  renderUpdate(d);
   const listed = Object.fromEntries((d.rooms || []).map((r) => [r.room, r.about]));
 
   $("stats").innerHTML = [

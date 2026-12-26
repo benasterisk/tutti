@@ -193,6 +193,20 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** Opens the file of a new version in the phone's browser: Android asks before installing it. */
+        @JavascriptInterface
+        public void open(final String link) {
+            if (link == null || !link.startsWith("https://github.com/benasterisk/tutti/releases/")) return;
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(link)));
+                    } catch (Exception e) { /* no browser */ }
+                }
+            });
+        }
+
         /** Opens Android's share sheet with an invitation. */
         @JavascriptInterface
         public void share(final String text) {

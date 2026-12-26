@@ -223,3 +223,12 @@ Limitations: no moderation of names and comments other than a list of refused ad
 
 The relay's window is in 20 languages: dictionaries in `server/i18n/<code>.json`, then
 `python tools/relay_i18n.py`.
+
+## Updates and permanent rooms (0.8)
+
+- **Updates.** Each release carries `tutti-update.txt`, a manifest with the version and the SHA-256 of every file, signed with an Ed25519 key whose private half stays on the publisher's computer (`update/src/lib.rs` holds the public half). Clients and relays read it from the latest GitHub release at start and every six hours. A manifest that is not signed by that key, or a file whose print differs, is not installed.
+- **Client.** The join screen says "Version X is available". On Windows, macOS and the Linux tar.gz, one click fetches the new version, puts it in place and starts the program again. Installed from the .deb, the click opens the download page; on Android it opens the APK in the browser and Android asks before installing.
+- **Relay.** The relay's page has an "Updates" module. By default the relay updates itself when nobody is in (switch in the page, `autoupdate=0` in the settings file); with musicians in, it waits, or the keeper clicks and confirms. In Docker the relay does not replace itself: pull the image `ghcr.io/benasterisk/tutti-relais`, built at each release, or rebuild.
+- **Off.** `TUTTI_UPDATE=off` stops the program from looking for versions.
+- **Publishing.** `python tools/release.py` writes the signed manifest and `SHA256SUMS.txt` from the files in `dist/`.
+- **Permanent rooms.** In the relay's settings file, lines `room=name | comment` declare rooms that the public directory lists even when empty; no musician can change them.

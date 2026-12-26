@@ -76,5 +76,14 @@
   "dir_unreachable": "Danh bạ từ chối: không truy cập được relay này từ Internet. Hãy mở cổng trước, xem ở trên.",
   "dir_refused": "Danh bạ không chấp nhận relay này.",
   "dir_offline": "Tạm thời không truy cập được danh bạ; thử lại mỗi phút.",
-  "tag_public": "công khai"
+  "tag_public": "công khai",
+  "upd_available": "Đã có phiên bản {0}",
+  "upd_do": "Cập nhật",
+  "upd_get": "Tải về",
+  "upd_busy": "Đang cập nhật, sẽ khởi động lại trong giây lát…",
+  "upd_failed": "Cập nhật thất bại. Hãy thử lại sau.",
+  "upd_h": "Cập nhật",
+  "upd_none": "Relay này đã là bản mới nhất (phiên bản {0})",
+  "upd_confirm": "Đang có nhạc công kết nối. Cập nhật sẽ khởi động lại relay và ngắt họ vài giây. Tiếp tục?",
+  "upd_auto": "Tự động cập nhật khi relay trống"
 }

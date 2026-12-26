@@ -152,5 +152,10 @@
   "room_not_master": "Solo il capostanza, cioè chi è presente da più tempo, può cambiare questa impostazione.",
   "room_relay_private": "Questo relay è privato: le sue stanze non possono essere pubbliche.",
   "room_protected": "Una stanza protetta resta sempre privata.",
-  "save": "Salva"
+  "save": "Salva",
+  "upd_available": "Versione {0} disponibile",
+  "upd_do": "Aggiorna",
+  "upd_get": "Scarica",
+  "upd_busy": "Aggiornamento in corso, riavvio tra un attimo…",
+  "upd_failed": "Aggiornamento non riuscito. Riprova più tardi."
 }

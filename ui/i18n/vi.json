@@ -152,5 +152,10 @@
   "room_not_master": "Chỉ chủ phòng, tức người ở trong phòng lâu nhất, mới thay đổi được.",
   "room_relay_private": "Relay này là riêng tư: các phòng của nó không thể công khai.",
   "room_protected": "Phòng được bảo vệ luôn là phòng riêng tư.",
-  "save": "Lưu"
+  "save": "Lưu",
+  "upd_available": "Đã có phiên bản {0}",
+  "upd_do": "Cập nhật",
+  "upd_get": "Tải về",
+  "upd_busy": "Đang cập nhật, sẽ khởi động lại trong giây lát…",
+  "upd_failed": "Cập nhật thất bại. Hãy thử lại sau."
 }

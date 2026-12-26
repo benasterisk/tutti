@@ -76,5 +76,14 @@
   "dir_unreachable": "Odrzucony przez katalog: ten przekaźnik jest niedostępny z Internetu. Najpierw otwórz porty, patrz wyżej.",
   "dir_refused": "Katalog nie przyjął tego przekaźnika.",
   "dir_offline": "Katalog jest na razie niedostępny; ponowna próba co minutę.",
-  "tag_public": "publiczny"
+  "tag_public": "publiczny",
+  "upd_available": "Dostępna wersja {0}",
+  "upd_do": "Aktualizuj",
+  "upd_get": "Pobierz",
+  "upd_busy": "Trwa aktualizacja, za chwilę nastąpi ponowne uruchomienie…",
+  "upd_failed": "Aktualizacja nie powiodła się. Spróbuj ponownie później.",
+  "upd_h": "Aktualizacje",
+  "upd_none": "Ten przekaźnik jest aktualny (wersja {0})",
+  "upd_confirm": "Muzycy są połączeni. Aktualizacja uruchomi przekaźnik ponownie i rozłączy ich na kilka sekund. Kontynuować?",
+  "upd_auto": "Aktualizuj automatycznie, gdy przekaźnik jest pusty"
 }

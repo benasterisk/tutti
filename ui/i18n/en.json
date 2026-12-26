@@ -152,5 +152,10 @@
   "room_not_master": "Only the room's master, the one who has been here longest, can change this.",
   "room_relay_private": "This relay is private: its rooms cannot be public.",
   "room_protected": "A protected room always stays private.",
-  "save": "Save"
+  "save": "Save",
+  "upd_available": "Version {0} is available",
+  "upd_do": "Update",
+  "upd_get": "Download",
+  "upd_busy": "Updating, restarting in a moment…",
+  "upd_failed": "The update failed. Try again later."
 }

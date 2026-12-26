@@ -124,6 +124,7 @@ fn main() -> std::io::Result<()> {
         println!("packets are not marked as voice traffic (TUTTI_QOS=0)");
     }
     println!("tutti-server {} listening on udp/{port}", env!("CARGO_PKG_VERSION"));
+    tutti_update::watch();
 
     let state = Arc::new(Mutex::new(State {
         peers: HashMap::new(),
@@ -152,6 +153,7 @@ fn main() -> std::io::Result<()> {
 
     let mut buf = [0u8; 2048];
     let mut last_roster = Instant::now();
+    let mut update_tried: Option<Instant> = None;
     // Scratch list of destinations, reused for every datagram.
     let mut dests: Vec<SocketAddr> = Vec::with_capacity(MAX_PEERS_PER_ROOM);
 
@@ -394,6 +396,18 @@ fn main() -> std::io::Result<()> {
                     if p.active && !p.send_only && !p.knocking && p.room == room {
                         let _ = sock.send_to(&out, addr);
                     }
+                }
+            }
+            // A new version is out and nobody is in: the relay takes it and starts again.
+            if st.listing.auto_update && st.peers.is_empty() {
+                match tutti_update::status() {
+                    // The files are in place: this is the moment.
+                    (Some(_), "auto", "done", _) => tutti_update::restart(),
+                    (Some(_), "auto", "" | "failed", _) if update_tried.map(|t| t.elapsed() > Duration::from_secs(3600)).unwrap_or(true) => {
+                        update_tried = Some(Instant::now());
+                        std::thread::spawn(tutti_update::apply);
+                    }
+                    _ => {}
                 }
             }
             // Tell the clients how this relay is reached, for the invitations they write.

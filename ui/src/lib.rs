@@ -64,6 +64,8 @@ pub fn start(preferred_port: u16, platform: &str) -> std::io::Result<Ui> {
     let listener = TcpListener::bind(("127.0.0.1", preferred_port)).or_else(|_| TcpListener::bind(("127.0.0.1", 0)))?;
     let port = listener.local_addr()?.port();
     let key = random_key();
+    // Looks for a new version, now and then; the join screen offers it.
+    tutti_update::watch();
     let (tx, rx) = channel::<Cmd>();
     let hub = Arc::new(Hub { tx: Mutex::new(tx), live: Mutex::new(None), key: key.clone(), platform: platform.into(), video_seen: Mutex::new(None), knock: Mutex::new(None) });
 
@@ -386,6 +388,24 @@ fn serve(mut s: TcpStream, hub: &Hub) -> std::io::Result<()> {
                 _ => json!({"ok": false}),
             }
         }
+        ("POST", "/api/update") => {
+            // One click: the new version is fetched, checked against its signed
+            // manifest, put in place, and the program starts again. Where it cannot
+            // replace itself, the person's browser opens on the file instead.
+            match tutti_update::status().1 {
+                "auto" => {
+                    std::thread::spawn(|| {
+                        if tutti_update::apply() {
+                            std::thread::sleep(Duration::from_millis(1200));
+                            tutti_update::restart();
+                        }
+                    });
+                }
+                "manual" => tutti_update::open_link(),
+                _ => {}
+            }
+            json!({"ok": true})
+        }
         ("POST", "/api/room") => {
             // The room's master lists it in the public directory, or takes it out.
             if let Some(live) = hub.live.lock().unwrap().as_ref() {
@@ -479,7 +499,8 @@ fn state(hub: &Hub) -> Value {
             Some(State::Denied) => json!({"state": "denied"}),
             Some(State::Failed(why)) => json!({"state": "failed", "error": why}),
         };
-        return json!({"joined": false, "platform": hub.platform, "version": env!("CARGO_PKG_VERSION"), "knock": knock});
+        let update = serde_json::from_str::<Value>(&tutti_update::status_json()).unwrap_or(Value::Null);
+        return json!({"joined": false, "platform": hub.platform, "version": env!("CARGO_PKG_VERSION"), "knock": knock, "update": update});
     };
     let s = &live.shared;
     let inputs: Vec<Value> = s

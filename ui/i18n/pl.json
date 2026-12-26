@@ -152,5 +152,10 @@
   "room_not_master": "Może to zmienić tylko gospodarz pokoju, czyli osoba obecna w nim najdłużej.",
   "room_relay_private": "Ten przekaźnik jest prywatny: jego pokoje nie mogą być publiczne.",
   "room_protected": "Pokój chroniony zawsze pozostaje prywatny.",
-  "save": "Zapisz"
+  "save": "Zapisz",
+  "upd_available": "Dostępna wersja {0}",
+  "upd_do": "Aktualizuj",
+  "upd_get": "Pobierz",
+  "upd_busy": "Trwa aktualizacja, za chwilę nastąpi ponowne uruchomienie…",
+  "upd_failed": "Aktualizacja nie powiodła się. Spróbuj ponownie później."
 }

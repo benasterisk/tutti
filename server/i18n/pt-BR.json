@@ -76,5 +76,14 @@
   "dir_unreachable": "Recusado pelo diretório: este relay não pode ser acessado pela Internet. Abra primeiro as portas, veja acima.",
   "dir_refused": "O diretório não aceitou este relay.",
   "dir_offline": "Diretório inacessível por enquanto; nova tentativa a cada minuto.",
-  "tag_public": "público"
+  "tag_public": "público",
+  "upd_available": "Versão {0} disponível",
+  "upd_do": "Atualizar",
+  "upd_get": "Baixar",
+  "upd_busy": "Atualizando, reinício em instantes…",
+  "upd_failed": "A atualização falhou. Tente novamente mais tarde.",
+  "upd_h": "Atualizações",
+  "upd_none": "Este relay está atualizado (versão {0})",
+  "upd_confirm": "Há músicos conectados. A atualização reinicia o relay e os interrompe por alguns segundos. Continuar?",
+  "upd_auto": "Atualizar automaticamente quando o relay estiver vazio"
 }

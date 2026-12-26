@@ -137,6 +137,29 @@ fn serve(mut s: TcpStream, state: &Mutex<State>, password: &str) -> std::io::Res
             println!("admin: relay declared {}", if public { "public" } else { "private" });
             respond(&mut s, "200 OK", "application/json", "", "{}")
         }
+        ("POST", "/api/update") => {
+            match param("auto") {
+                // The keeper lets the relay update itself when it is empty, or not.
+                Some(auto) => state.lock().unwrap().listing.set_auto_update(auto == "1"),
+                // The keeper asks for the new version now, musicians or not.
+                None => match tutti_update::status().1 {
+                    "auto" => {
+                        println!("admin: update asked");
+                        std::thread::spawn(|| {
+                            // Already in place (musicians were in when it arrived), or fetched now.
+                            if tutti_update::status().2 == "done" || tutti_update::apply() {
+                                std::thread::sleep(std::time::Duration::from_millis(1200));
+                                tutti_update::restart();
+                            }
+                        });
+                    }
+                    // In the relay's own window the page cannot open a browser; this program can.
+                    "manual" if std::env::var("TUTTI_KEEPER").is_ok() => tutti_update::open_link(),
+                    _ => {}
+                },
+            }
+            respond(&mut s, "200 OK", "application/json", "", "{}")
+        }
         ("POST", "/api/unblock") => {
             let mut st = state.lock().unwrap();
             if let Some(ip) = param("ip").and_then(|i| i.parse::<IpAddr>().ok()) {
@@ -230,7 +253,9 @@ fn snapshot(st: &State) -> String {
         net.shared
     );
     format!(
-        "{{\"listing\":{},\"rooms\":[{}],\"net\":{},\"addresses\":[{}],\"port\":{},\"version\":{},\"uptime\":{},\"relayed\":{},\"peers\":[{}],\"banned\":[{}],\"closed\":[{}]}}",
+        "{{\"update\":{},\"auto_update\":{},\"listing\":{},\"rooms\":[{}],\"net\":{},\"addresses\":[{}],\"port\":{},\"version\":{},\"uptime\":{},\"relayed\":{},\"peers\":[{}],\"banned\":[{}],\"closed\":[{}]}}",
+        tutti_update::status_json(),
+        st.listing.auto_update,
         listing,
         rooms.join(","),
         net_json,

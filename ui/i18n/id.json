@@ -152,5 +152,10 @@
   "room_not_master": "Hanya pemimpin ruang, yaitu yang paling lama berada di sini, yang bisa mengubahnya.",
   "room_relay_private": "Relay ini privat: ruang-ruangnya tidak bisa publik.",
   "room_protected": "Ruang terlindungi selalu tetap privat.",
-  "save": "Simpan"
+  "save": "Simpan",
+  "upd_available": "Versi {0} tersedia",
+  "upd_do": "Perbarui",
+  "upd_get": "Unduh",
+  "upd_busy": "Memperbarui, mulai ulang sebentar lagi…",
+  "upd_failed": "Pembaruan gagal. Coba lagi nanti."
 }

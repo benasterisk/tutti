@@ -7,7 +7,7 @@ window.TUTTI_SITE = {
   // Tant qu'elle contient ".invalid", la page de téléchargement affiche un avertissement.
   repo: "https://github.com/benasterisk/tutti",
 
-  version: "0.7.0",
+  version: "0.8.0",
   tag: "v{version}",
 
   // Noms des fichiers joints à la release. {version} devient 0.6.0, {short} devient 0.6.

@@ -3,9 +3,10 @@ FROM rust:1-alpine AS build
 WORKDIR /src
 COPY Cargo.toml ./
 COPY proto proto
+COPY update update
 COPY server server
 # The audio client is not built here; keep the workspace to the two crates needed.
-RUN sed -i 's/members = .*/members = ["proto", "server"]/' Cargo.toml \
+RUN sed -i 's/members = .*/members = ["proto", "update", "server"]/' Cargo.toml \
  && cargo build --release -p tutti-server
 
 FROM scratch

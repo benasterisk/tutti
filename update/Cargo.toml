@@ -1,0 +1,12 @@
+[package]
+name = "tutti-update"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+# HTTPS with the certificate roots built in: the same on every system, Android included.
+ureq = { version = "2", default-features = false, features = ["tls"] }
+ed25519-dalek = "2"
+sha2 = "0.10"
+getrandom = "0.2"

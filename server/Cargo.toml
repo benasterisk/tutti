@@ -7,3 +7,4 @@ license.workspace = true
 [dependencies]
 igd-next = "0.16"
 tutti-proto = { path = "../proto" }
+tutti-update = { path = "../update" }

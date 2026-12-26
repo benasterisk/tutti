@@ -557,3 +557,7 @@ body.video-view .vpanel[data-count="0"] .vgrid::before {
 .pub-relay > .key { align-self: flex-start; }
 .pub-note { color: var(--dim); font-size: 14px; }
 html.no-track .pub-count { letter-spacing: 0; }
+
+/* A new version is out (join screen). */
+.update { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--amber-dim); border-radius: 8px; background: rgba(255,180,84,.06); }
+.update span { flex: 1 1 180px; color: var(--amber-hot); }

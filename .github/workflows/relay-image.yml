@@ -1,0 +1,29 @@
+# Builds the relay's image at each release and puts it on GitHub's registry:
+#   ghcr.io/benasterisk/tutti-relais:latest  and  :<version>
+name: relay image
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: echo "version=$(grep -m1 '^version' Cargo.toml | sed 's/.*"\(.*\)".*/\1/')" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/benasterisk/tutti-relais:latest
+            ghcr.io/benasterisk/tutti-relais:${{ steps.v.outputs.version }}

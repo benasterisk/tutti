@@ -152,5 +152,10 @@
   "room_not_master": "只有房主（在房间里时间最长的人）才能更改此项。",
   "room_relay_private": "这是私人中继：它的房间无法公开。",
   "room_protected": "受保护的房间始终是私人的。",
-  "save": "保存"
+  "save": "保存",
+  "upd_available": "版本 {0} 已发布",
+  "upd_do": "更新",
+  "upd_get": "下载",
+  "upd_busy": "正在更新，稍后将重新启动…",
+  "upd_failed": "更新失败，请稍后再试。"
 }

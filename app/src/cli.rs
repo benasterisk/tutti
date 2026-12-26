@@ -31,6 +31,23 @@ fn main() {
                 outs.iter().for_each(|d| println!("  sortie : {d}"));
             }
         }
+        // For the publisher: the key that signs the releases, and the signed manifest.
+        Some("update-key") => {
+            let Some(file) = args.get(1) else { return };
+            if !std::path::Path::new(file).exists() {
+                let (private, _) = tutti_update::new_key();
+                std::fs::write(file, private).expect("key file");
+            }
+            let private = std::fs::read_to_string(file).unwrap_or_default();
+            println!("{}", tutti_update::public_of(private.trim()).unwrap_or_default());
+        }
+        Some("sign") => {
+            let (Some(key), Some(body), Some(out)) = (args.get(1), args.get(2), args.get(3)) else { return };
+            let private = std::fs::read_to_string(key).unwrap_or_default();
+            let text = tutti_update::sign(&std::fs::read_to_string(body).expect("manifest body"), private.trim()).expect("key");
+            assert!(tutti_update::parse(&text, tutti_update::PUBLIC_KEY).is_some(), "this key is not the one the programs trust");
+            std::fs::write(out, text).expect("manifest");
+        }
         Some("newkey") => {
             // A fresh secret for a protected room, and the door (wire name) it leads to.
             let mut secret = [0u8; 16];
