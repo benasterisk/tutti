@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d0b09">
+<title data-i18n="rev.title">Avis et contact — Tutti</title>
+<meta name="description" content="Les avis des musiciens qui utilisent Tutti, et un formulaire pour écrire à son auteur." data-i18n-content="rev.desc">
+<link rel="icon" type="image/png" href="assets/icon-64.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="stylesheet" href="assets/site.css">
+<script src="config.js"></script>
+<script src="lang/en.js"></script>
+<script src="assets/site.js"></script>
+<script defer src="assets/community.js"></script>
+<script defer src="/stats/script.js" data-website-id="1c0ab712-ad8a-46d9-8f90-d9d4af5f41df" data-do-not-track="true"></script>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="nav.skip">Aller au contenu</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Tutti, accueil" data-i18n-aria-label="nav.home">TUT<span>TI</span></a>
+    <nav aria-label="Pages du site" data-i18n-aria-label="nav.main">
+      <a href="telecharger.html" data-i18n="nav.dl">Télécharger</a>
+      <a href="relais.html" data-i18n="nav.relay">Héberger le relais</a>
+      <a href="rejoindre.html" data-i18n="nav.join">Rejoindre</a>
+      <a href="securite.html" data-i18n="nav.sec">Sécurité</a>
+      <a href="avis.html" aria-current="page" data-i18n="nav.rev">Avis et contact</a>
+    </nav>
+    <div class="langs" role="group" aria-label="Langue" data-i18n-aria-label="nav.lang">
+      <button type="button" class="key" data-lang="fr" lang="fr" aria-label="Français">FR</button><button type="button" class="key" data-lang="en" lang="en" aria-label="English">EN</button>
+    </div>
+  </div>
+</header>
+<main id="main">
+<section class="wrap head">
+  <h1 data-i18n="rev.h1">Avis et contact</h1>
+  <p class="lead" data-i18n="rev.lead">Vous avez répété avec Tutti ? Dites ce que ça a donné. Pas de compte à créer ; un avis est publié après une courte vérification.</p>
+</section>
+
+<section class="wrap block guide" id="avis">
+  <h2 data-i18n="rev.s1">Ce qu’en disent les musiciens</h2>
+  <div>
+    <div class="lcd rv-summary" id="rv-summary" hidden>
+      <b class="lcd-big" id="rv-avg">–</b>
+      <span class="rv-stars" id="rv-avg-stars" aria-hidden="true"></span>
+      <span id="rv-count"></span>
+    </div>
+    <p class="rv-empty" id="rv-empty" data-i18n="rev.empty">Aucun avis publié pour l’instant. Le vôtre peut être le premier.</p>
+    <div class="rv-list" id="rv-list"></div>
+    <button type="button" class="key" id="rv-more" hidden data-i18n="rev.more">Afficher plus d’avis</button>
+  </div>
+</section>
+
+<section class="wrap block guide">
+  <h2 data-i18n="rev.s2">Laisser un avis</h2>
+  <form class="rv-form" id="rv-form" novalidate>
+    <div class="rv-hp" aria-hidden="true"><label for="rv-website">Website</label><input type="text" id="rv-website" name="website" tabindex="-1" autocomplete="off"></div>
+    <label class="rv-field"><span data-i18n="form.name">Votre nom ou pseudo</span><input type="text" name="author" maxlength="60" autocomplete="nickname" required></label>
+    <fieldset class="rv-field rv-rating">
+      <legend data-i18n="form.rating">Votre note</legend>
+      <div class="keys" role="radiogroup">
+        <label><input type="radio" name="rating" value="1" required><span>1</span></label>
+        <label><input type="radio" name="rating" value="2"><span>2</span></label>
+        <label><input type="radio" name="rating" value="3"><span>3</span></label>
+        <label><input type="radio" name="rating" value="4"><span>4</span></label>
+        <label><input type="radio" name="rating" value="5"><span>5</span></label>
+      </div>
+    </fieldset>
+    <label class="rv-field"><span data-i18n="form.review">Votre avis</span><textarea name="text" rows="5" minlength="10" maxlength="1500" required></textarea></label>
+    <div class="rv-actions">
+      <button type="submit" class="power"><i></i><span data-i18n="form.post">Publier mon avis</span></button>
+      <p class="rv-status" id="rv-status" role="status" aria-live="polite"></p>
+    </div>
+    <p class="rv-note" data-i18n="form.note1">Votre nom, votre note et votre texte seront visibles de tous une fois l’avis accepté.</p>
+  </form>
+</section>
+
+<section class="wrap block guide" id="contact">
+  <h2 data-i18n="con.s">Écrire à l’auteur</h2>
+  <form class="rv-form" id="ct-form" action="/contact/send" method="post" novalidate>
+    <input type="hidden" name="SUBJECT" value="[Tutti] Formulaire de contact">
+    <input type="hidden" name="REDIRECT" value="">
+    <input type="hidden" name="page" value="Tutti">
+    <div class="rv-hp" aria-hidden="true"><label for="ct-website">Website</label><input type="text" id="ct-website" name="website" tabindex="-1" autocomplete="off"></div>
+    <p data-i18n="con.p">Une question, une idée, un problème ? Écrivez-moi, je lis tout.</p>
+    <label class="rv-field"><span data-i18n="form.name2">Votre nom</span><input type="text" name="name" maxlength="80" autocomplete="name" required></label>
+    <label class="rv-field"><span data-i18n="form.email">Votre adresse e-mail</span><input type="email" name="email" maxlength="120" autocomplete="email" required></label>
+    <label class="rv-field"><span data-i18n="form.message">Votre message</span><textarea name="message" rows="6" minlength="10" maxlength="4000" required></textarea></label>
+    <div class="rv-actions">
+      <button type="submit" class="power"><i></i><span data-i18n="form.send">Envoyer</span></button>
+      <p class="rv-status" id="ct-status" role="status" aria-live="polite"></p>
+    </div>
+    <p class="rv-note" data-i18n="form.note2">Votre message part par e-mail ; il n’est pas conservé sur ce site. Votre adresse ne sert qu’à vous répondre.</p>
+  </form>
+</section>
+</main>
+<footer class="wrap">
+  <span class="brand">TUT<span>TI</span></span>
+  <p data-i18n="foot.p">Répétition en ligne à faible latence</p>
+  <nav aria-label="Pied de page" data-i18n-aria-label="foot.nav">
+      <a href="telecharger.html" data-i18n="nav.dl">Télécharger</a>
+      <a href="relais.html" data-i18n="nav.relay">Héberger le relais</a>
+      <a href="rejoindre.html" data-i18n="nav.join">Rejoindre</a>
+      <a href="securite.html" data-i18n="nav.sec">Sécurité</a>
+      <a href="avis.html" data-i18n="nav.rev">Avis et contact</a>
+  </nav>
+</footer>
+</body>
+</html>

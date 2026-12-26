@@ -1,4 +1,4 @@
-// Language, download links and the console preview. No dependency, no network request.
+// Language, download links and the console preview. No dependency.
 (function () {
   "use strict";
   const root = document.documentElement;
@@ -50,6 +50,9 @@
       all(`[data-file="${id}"]`).forEach((a) => {
         a.hidden = !f.ready;
         if (f.ready) a.href = fill(f.url || "{repo}/releases/download/{tag}/" + f.name);
+        // Counted as a download by the visit counter (no personal data: the file's name only).
+        a.dataset.umamiEvent = "download";
+        a.dataset.umamiEventFile = fill(f.name);
       });
       all(`[data-soon="${id}"], [data-unless="${id}"]`).forEach((el) => { el.hidden = f.ready; });
       all(`[data-if="${id}"]`).forEach((el) => { el.hidden = !f.ready; });
