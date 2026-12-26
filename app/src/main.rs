@@ -58,7 +58,7 @@ fn main() {
     let mut context = WebContext::new(Some(data_dir()));
     #[cfg(target_os = "macos")]
     let _menu = mac_menu();
-    let webview = WebViewBuilder::with_web_context(&mut context)
+    let builder = WebViewBuilder::with_web_context(&mut context)
         .with_url(url)
         .with_background_color((14, 12, 10, 255))
         // The page asks for the cameras' own window with window.ipc.postMessage("video").
@@ -66,9 +66,8 @@ fn main() {
             if request.body() == "video" {
                 let _ = proxy.send_event(Ask::VideoWindow);
             }
-        })
-        .build(&window)
-        .expect("vue web");
+        });
+    let webview = attach(builder, &window).expect("vue web");
 
     let video_url = format!("{}&view=video", ui.url());
     let main_id = window.id();
@@ -91,10 +90,10 @@ fn main() {
                         .with_min_inner_size(LogicalSize::new(240.0, 200.0))
                         .build(target);
                     if let Ok(w) = made {
-                        let view = WebViewBuilder::with_web_context(&mut context)
+                        let builder = WebViewBuilder::with_web_context(&mut context)
                             .with_url(video_url.clone())
-                            .with_background_color((0, 0, 0, 255))
-                            .build(&w);
+                            .with_background_color((0, 0, 0, 255));
+                        let view = attach(builder, &w);
                         if let Ok(view) = view {
                             video = Some((w, view));
                         }
@@ -123,6 +122,22 @@ fn main() {
 /// The icon of the windows and of the task bar (drawn by tools/icons.py).
 fn window_icon() -> Option<tao::window::Icon> {
     tao::window::Icon::from_rgba(include_bytes!("../icon-64.rgba").to_vec(), 64, 64).ok()
+}
+
+/// Puts the web view in the window. Under Linux it goes into the window's GTK
+/// container, the only way that works on Wayland as well as on X11.
+fn attach(builder: WebViewBuilder, window: &tao::window::Window) -> wry::Result<wry::WebView> {
+    #[cfg(target_os = "linux")]
+    {
+        use tao::platform::unix::WindowExtUnix;
+        use wry::WebViewBuilderExtUnix;
+        match window.default_vbox() {
+            Some(vbox) => builder.build_gtk(vbox),
+            None => builder.build(window),
+        }
+    }
+    #[cfg(not(target_os = "linux"))]
+    builder.build(window)
 }
 
 /// The query of an invitation link (tutti://join?server=…&room=…), if it is safe to pass on.

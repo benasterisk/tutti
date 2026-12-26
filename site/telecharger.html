@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d0b09">
+<title data-i18n="dl.title">Télécharger Tutti</title>
+<meta name="description" content="Télécharger Tutti pour Windows, macOS et Android, et le relais pour Windows, macOS et Linux." data-i18n-content="dl.desc">
+<link rel="icon" type="image/png" href="assets/icon-64.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="stylesheet" href="assets/site.css">
+<script src="config.js"></script>
+<script src="lang/en.js"></script>
+<script src="assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="nav.skip">Aller au contenu</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Tutti, accueil" data-i18n-aria-label="nav.home">TUT<span>TI</span></a>
+    <nav aria-label="Pages du site" data-i18n-aria-label="nav.main">
+      <a href="telecharger.html" aria-current="page" data-i18n="nav.dl">Télécharger</a>
+      <a href="relais.html" data-i18n="nav.relay">Héberger le relais</a>
+      <a href="rejoindre.html" data-i18n="nav.join">Rejoindre</a>
+      <a href="securite.html" data-i18n="nav.sec">Sécurité</a>
+    </nav>
+    <div class="langs" role="group" aria-label="Langue" data-i18n-aria-label="nav.lang">
+      <button type="button" class="key" data-lang="fr" lang="fr" aria-label="Français">FR</button><button type="button" class="key" data-lang="en" lang="en" aria-label="English">EN</button>
+    </div>
+  </div>
+</header>
+<main id="main">
+<section class="wrap head">
+  <h1 data-i18n="dl.h1">Télécharger</h1>
+  <p class="lead" data-i18n="dl.lead">Chaque musicien installe Tutti. Une seule personne du groupe installe aussi le relais.</p>
+  <p class="lcd version">Tutti <span data-version-full></span></p>
+  <p class="notice" data-provisional hidden data-i18n="dl.prov">Adresse de téléchargement provisoire : les liens ci-dessous ne fonctionnent pas encore.</p>
+  <noscript><p class="notice">Les liens de téléchargement ont besoin de JavaScript. / Download links need JavaScript.</p></noscript>
+</section>
+
+<section class="wrap block" id="tutti">
+  <h2 data-i18n="dl.client">Tutti, pour jouer</h2>
+
+  <article class="module dl" id="windows" data-os="windows">
+    <div class="dl-side">
+      <h3>Windows</h3>
+      <p data-i18n="win.req">ASIO et WASAPI. Demande WebView2, présent d’office sur Windows 11.</p>
+      <a class="power" data-file="windows"><i></i><span data-i18n="dl.get">Télécharger</span></a>
+      <p class="soon" data-soon="windows" hidden><i class="led amber"></i><span data-i18n="dl.soon">Bientôt</span></p>
+      <p class="fname" data-name="windows"></p>
+    </div>
+    <ol class="steps">
+      <li data-i18n="win.1">Placez <code>tutti.exe</code> dans un dossier où il restera, puis ouvrez-le : il n’y a pas d’installateur.</li>
+      <li data-i18n="win.2">Le programme n’est pas signé. Si Windows affiche un avertissement, choisissez « Informations complémentaires », puis « Exécuter quand même ».</li>
+      <li data-i18n="win.3">Dans « Réglages audio », choisissez votre carte son. En ASIO, l’entrée et la sortie doivent être la même carte.</li>
+    </ol>
+  </article>
+
+  <article class="module dl" id="macos" data-os="macos">
+    <div class="dl-side">
+      <h3>macOS</h3>
+      <p data-i18n="mac.req">macOS 10.15 ou plus récent. Application universelle, Intel et Apple Silicon.</p>
+      <a class="power" data-file="macos"><i></i><span data-i18n="dl.get">Télécharger</span></a>
+      <p class="soon" data-soon="macos" hidden><i class="led amber"></i><span data-i18n="dl.soon">Bientôt</span></p>
+      <p class="fname" data-name="macos"></p>
+    </div>
+    <div>
+      <ol class="steps">
+        <li data-i18n="mac.1">Ouvrez l’archive et glissez <code>Tutti.app</code> dans Applications.</li>
+        <li data-i18n="mac.2">L’application n’est pas notarisée par Apple. Au premier lancement, faites un clic droit sur elle, puis « Ouvrir ».</li>
+        <li data-i18n="mac.3">Si macOS la bloque encore, allez dans Réglages Système, « Confidentialité et sécurité », puis « Ouvrir quand même ».</li>
+        <li data-i18n="mac.4">Autorisez l’accès au micro.</li>
+      </ol>
+      <p class="notice" data-i18n="mac.note">Version récente : le son n’a pas encore été vérifié sur un vrai Mac, et rien n’a été essayé sur Apple Silicon. Faites un essai avant une répétition.</p>
+    </div>
+  </article>
+
+  <article class="module dl" id="android" data-os="android">
+    <div class="dl-side">
+      <h3>Android</h3>
+      <p data-i18n="and.req">Android 8 ou plus récent, téléphones 64 et 32 bits. Un seul fichier pour les deux.</p>
+      <a class="power" data-file="android"><i></i><span data-i18n="dl.get">Télécharger</span></a>
+      <p class="soon" data-soon="android" hidden><i class="led amber"></i><span data-i18n="dl.soon">Bientôt</span></p>
+      <p class="fname" data-name="android"></p>
+    </div>
+    <ol class="steps">
+      <li data-i18n="and.1">Téléchargez le fichier depuis le téléphone, ou copiez-le dessus, puis touchez-le.</li>
+      <li data-i18n="and.2">Autorisez l’installation depuis cette source si Android le demande.</li>
+      <li data-i18n="and.3">Au premier lancement, acceptez l’accès au micro et branchez un casque filaire.</li>
+    </ol>
+  </article>
+
+  <article class="module dl" id="linux" data-os="linux">
+    <div class="dl-side">
+      <h3>Linux</h3>
+      <p data-i18n="lin.req">Paquet .deb pour ordinateur de bureau, en préparation.</p>
+      <a class="power" data-file="linux"><i></i><span data-i18n="dl.get">Télécharger</span></a>
+      <p class="soon" data-soon="linux" hidden><i class="led amber"></i><span data-i18n="dl.soon">Bientôt</span></p>
+      <p class="fname" data-name="linux"></p>
+    </div>
+    <ol class="steps" data-if="linux" hidden>
+      <li data-i18n="lin.1">Ouvrez le paquet téléchargé et choisissez « Installer ».</li>
+      <li data-i18n="lin.2">Ou, dans un terminal : <code>sudo apt install ./<span data-name="linux"></span></code></li>
+    </ol>
+    <p data-unless="linux" data-i18n="lin.wait">La marche d’installation paraîtra avec le paquet. Le relais, lui, tourne déjà sous Linux avec Docker.</p>
+  </article>
+
+  <p class="aside" data-i18n="dl.ios">iPhone et iPad : pas d’application prévue pour l’instant. Il n’y a pas non plus de version pour navigateur, par choix, pour garder le retard au plus bas.</p>
+</section>
+
+<section class="wrap block" id="relais">
+  <h2 data-i18n="dl.relay">Le relais, pour héberger</h2>
+  <p class="intro" data-i18n="dl.relay_p">Une fois le relais lancé, suivez le guide <a href="relais.html">Héberger le relais</a>.</p>
+
+  <article class="module dl" id="relais-windows">
+    <div class="dl-side">
+      <h3 data-i18n="rw.h">Relais Windows</h3>
+      <p data-i18n="rw.req">Une fenêtre qui affiche l’adresse à donner, les salons et les musiciens.</p>
+      <a class="power" data-file="relayWindows"><i></i><span data-i18n="dl.get">Télécharger</span></a>
+      <p class="soon" data-soon="relayWindows" hidden><i class="led amber"></i><span data-i18n="dl.soon">Bientôt</span></p>
+      <p class="fname" data-name="relayWindows"></p>
+    </div>
+    <ol class="steps">
+      <li data-i18n="rw.1">Décompressez l’archive. <code>tutti-relais.exe</code> et <code>tutti-server.exe</code> doivent rester dans le même dossier.</li>
+      <li data-i18n="rw.2">Lancez une seule fois <code>relais-pare-feu.cmd</code> : il autorise le relais dans le pare-feu Windows.</li>
+      <li data-i18n="rw.3">Ouvrez <code>tutti-relais.exe</code>. Fermer sa fenêtre arrête le relais.</li>
+    </ol>
+  </article>
+
+  <article class="module dl" id="relais-macos">
+    <div class="dl-side">
+      <h3 data-i18n="rm.h">Relais macOS</h3>
+      <p data-i18n="rm.req">macOS 10.15 ou plus récent, Intel et Apple Silicon (non essayé sur Apple Silicon).</p>
+      <a class="power" data-file="relayMacos"><i></i><span data-i18n="dl.get">Télécharger</span></a>
+      <p class="soon" data-soon="relayMacos" hidden><i class="led amber"></i><span data-i18n="dl.soon">Bientôt</span></p>
+      <p class="fname" data-name="relayMacos"></p>
+    </div>
+    <ol class="steps">
+      <li data-i18n="rm.1">Ouvrez l’archive et glissez <code>Tutti Relais.app</code> dans Applications.</li>
+      <li data-i18n="rm.2">Premier lancement : clic droit, puis « Ouvrir », ou « Ouvrir quand même » dans « Confidentialité et sécurité ».</li>
+    </ol>
+  </article>
+
+  <article class="module dl" id="relais-docker">
+    <div class="dl-side">
+      <h3 data-i18n="rd.h">Relais Linux, avec Docker</h3>
+      <p data-i18n="rd.req">Pour un serveur ou un NAS qui reste allumé. L’image se construit à partir des sources.</p>
+      <a class="power" data-file="source"><i></i><span data-i18n="dl.get">Télécharger</span></a>
+      <p class="soon" data-soon="source" hidden><i class="led amber"></i><span data-i18n="dl.soon">Bientôt</span></p>
+      <p class="fname" data-name="source"></p>
+    </div>
+    <ol class="steps">
+      <li data-i18n="rd.1">Décompressez les sources et ouvrez un terminal dans leur dossier.</li>
+      <li data-i18n="rd.2">Dans <code>docker-compose.yml</code>, mettez l’adresse locale de votre serveur à la ligne <code>TUTTI_ADMIN_BIND</code>.</li>
+      <li data-i18n="rd.3">Créez un fichier <code>.env</code> contenant <code>TUTTI_ADMIN_PASSWORD=</code> suivi du mot de passe de votre choix.</li>
+      <li data-i18n="rd.4">Lancez <code>docker compose build &amp;&amp; docker compose up -d</code>.</li>
+    </ol>
+  </article>
+
+  <article class="module dl" id="relais-deb">
+    <div class="dl-side">
+      <h3 data-i18n="rl.h">Relais Linux, paquet .deb</h3>
+      <p data-i18n="rl.req">En préparation.</p>
+      <a class="power" data-file="relayLinux"><i></i><span data-i18n="dl.get">Télécharger</span></a>
+      <p class="soon" data-soon="relayLinux" hidden><i class="led amber"></i><span data-i18n="dl.soon">Bientôt</span></p>
+      <p class="fname" data-name="relayLinux"></p>
+    </div>
+    <ol class="steps" data-if="relayLinux" hidden>
+      <li data-i18n="rl.1">Dans un terminal : <code>sudo apt install ./<span data-name="relayLinux"></span></code></li>
+    </ol>
+    <p data-unless="relayLinux" data-i18n="rl.wait">D’ici là, utilisez Docker.</p>
+  </article>
+</section>
+</main>
+<footer class="wrap">
+  <span class="brand">TUT<span>TI</span></span>
+  <p data-i18n="foot.p">Répétition en ligne à faible latence</p>
+  <nav aria-label="Pied de page" data-i18n-aria-label="foot.nav">
+      <a href="telecharger.html" data-i18n="nav.dl">Télécharger</a>
+      <a href="relais.html" data-i18n="nav.relay">Héberger le relais</a>
+      <a href="rejoindre.html" data-i18n="nav.join">Rejoindre</a>
+      <a href="securite.html" data-i18n="nav.sec">Sécurité</a>
+  </nav>
+</footer>
+</body>
+</html>

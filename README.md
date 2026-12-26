@@ -76,15 +76,16 @@ puis ouvrir l'adresse affichée. Ajouter `&demo` à l'adresse pour une console f
 
 ## Limites connues
 
-- **Android jamais lancé sur un vrai téléphone** : l'APK est construit et contrôlé (paquet, permissions, bibliothèque native), pas exécuté.
+- **Son jamais vérifié sur macOS ni sur Linux de bureau avec une vraie carte son** : les clients y sont compilés, lancés et testés avec des bots ; la VM macOS n'a aucun périphérique audio.
+- **Apple Silicon** : le binaire universel contient la partie ARM, qui n'a tourné sur aucun Mac M1/M2.
 - **Caméra réelle non essayée** : la chaîne vidéo est vérifiée avec une mire de test.
-- Pas de mot de passe de salon ni de chiffrement.
-- Pas d'écoute directe de sa propre entrée dans le client : utiliser celle de la carte son, ou « Jouer seul ».
-- Plus d'un paquet perdu de suite donne un court silence.
-- Le son passe toujours par le serveur ; la liaison directe entre musiciens reste à faire.
-- Pas d'Opus : en 4G le débit du son non compressé est élevé.
-- Pas d'application iOS.
-- Sur un téléphone, l'écran doit rester allumé : l'application ne tourne pas en arrière-plan.
+- **ASIO jamais essayé avec une vraie interface** (construit contre le SDK, testé en WASAPI).
+- Le nom et l'instrument des musiciens ne sont pas chiffrés, même en salon protégé.
+- Le son passe toujours par le relais ; la liaison directe entre musiciens reste à faire.
+- Pas de limite de débit par adresse sur le relais.
+- Pas d'application iOS, pas de version navigateur.
+- Les exécutables Windows ne sont pas signés et les applications macOS ne sont pas notarisées.
+- Traductions (20 langues) faites par machine, non relues par des locuteurs.
 
 ## Langues
 
@@ -178,3 +179,17 @@ Réglages : `TUTTI_UPNP=0`, `TUTTI_PUBLIC_LOOKUP=0`, `TUTTI_PUBLIC_ADDR=nom.exem
 Le relais donne ces adresses aux clients (message INFO). Les invitations écrites depuis Tutti contiennent alors
 l'adresse publique, et l'adresse locale en secours (`…&lan=…`) : celui qui est dans la même maison et dont la box ne
 sait pas « ressortir et rentrer » bascule tout seul sur l'adresse locale au bout de quatre secondes.
+
+## Linux de bureau (0.6)
+
+Un seul paquet, `tutti_VERSION_amd64.deb` (Ubuntu 22.04 et plus récent, Debian 12 et plus récent), installe le client
+(`tutti`), le relais à fenêtre (`tutti-relais`, `tutti-server`) et l'outil en ligne de commande (`tutti-cli`), avec
+leurs entrées de menu et l'ouverture des liens `tutti://` : `sudo apt install ./tutti_0.6.0_amd64.deb`. L'archive
+`tutti-VERSION-linux-x86_64.tar.gz` contient les mêmes programmes pour les autres distributions (il faut alors
+WebKitGTK 4.1, GTK 3, ALSA et libxdo).
+
+Son : ALSA (et donc PipeWire ou PulseAudio par leur couche ALSA), ou JACK si un serveur JACK tourne.
+
+Construction : `sh linux/docker-build.sh` sur une machine avec Docker (environnement Ubuntu 22.04 décrit par
+`linux/Dockerfile`), ou `sh linux/build.sh` directement sur un Linux qui a les paquets de développement cités en tête
+du script. Les fenêtres s'attachent au conteneur GTK, ce qui est nécessaire sous Wayland.

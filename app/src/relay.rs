@@ -84,6 +84,22 @@ fn start_server(password: &str, admin_port: u16) -> std::io::Result<Child> {
     cmd.spawn()
 }
 
+/// Puts the web view in the window. Under Linux it goes into the window's GTK
+/// container, the only way that works on Wayland as well as on X11.
+fn attach(builder: WebViewBuilder, window: &tao::window::Window) -> wry::Result<wry::WebView> {
+    #[cfg(target_os = "linux")]
+    {
+        use tao::platform::unix::WindowExtUnix;
+        use wry::WebViewBuilderExtUnix;
+        match window.default_vbox() {
+            Some(vbox) => builder.build_gtk(vbox),
+            None => builder.build(window),
+        }
+    }
+    #[cfg(not(target_os = "linux"))]
+    builder.build(window)
+}
+
 fn message(text: &str) -> String {
     format!(
         "<body style='margin:0;display:grid;place-items:center;height:100vh;background:#0e0c0a;color:#ece3d3;\
@@ -127,7 +143,7 @@ fn main() {
                 .with_url(format!("http://127.0.0.1:{admin_port}/"))
         }
     };
-    let _webview = builder.build(&window).expect("vue web");
+    let _webview = attach(builder, &window).expect("vue web");
 
     let mut server = server.ok();
     event_loop.run(move |event, _, control| {

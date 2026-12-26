@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d0b09">
+<title data-i18n="joi.title">Rejoindre une répétition avec Tutti</title>
+<meta name="description" content="Casque, réseau, invitation : comment entrer dans un salon Tutti et se préparer à jouer." data-i18n-content="joi.desc">
+<link rel="icon" type="image/png" href="assets/icon-64.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="stylesheet" href="assets/site.css">
+<script src="config.js"></script>
+<script src="lang/en.js"></script>
+<script src="assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="nav.skip">Aller au contenu</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Tutti, accueil" data-i18n-aria-label="nav.home">TUT<span>TI</span></a>
+    <nav aria-label="Pages du site" data-i18n-aria-label="nav.main">
+      <a href="telecharger.html" data-i18n="nav.dl">Télécharger</a>
+      <a href="relais.html" data-i18n="nav.relay">Héberger le relais</a>
+      <a href="rejoindre.html" aria-current="page" data-i18n="nav.join">Rejoindre</a>
+      <a href="securite.html" data-i18n="nav.sec">Sécurité</a>
+    </nav>
+    <div class="langs" role="group" aria-label="Langue" data-i18n-aria-label="nav.lang">
+      <button type="button" class="key" data-lang="fr" lang="fr" aria-label="Français">FR</button><button type="button" class="key" data-lang="en" lang="en" aria-label="English">EN</button>
+    </div>
+  </div>
+</header>
+<main id="main">
+<section class="wrap head">
+  <h1 data-i18n="joi.h1">Rejoindre une répétition</h1>
+  <p class="lead" data-i18n="joi.lead">Il vous faut Tutti, un casque et l’invitation envoyée par le créateur du salon.</p>
+</section>
+
+<section class="wrap block guide">
+  <h2 data-i18n="joi.s1">Avant d’entrer</h2>
+  <dl class="spec">
+    <div><dt data-i18n="be.1">Casque obligatoire</dt><dd data-i18n="be.1d">Sans lui, votre micro reprend le son des autres et le leur renvoie. Prenez un casque filaire : le Bluetooth ajoute trop de retard pour jouer.</dd></div>
+    <div><dt data-i18n="be.2">Câble conseillé</dt><dd data-i18n="be.2d">Branchez l’ordinateur sur la box avec un câble réseau. Le Wi-Fi fonctionne, mais il perd plus facilement des paquets.</dd></div>
+    <div><dt data-i18n="be.3">Carte son</dt><dd data-i18n="be.3d">Sous Windows, choisissez ASIO dans « Réglages audio » si votre carte a un pilote ASIO. Entrée et sortie doivent alors être la même carte.</dd></div>
+  </dl>
+</section>
+
+<section class="wrap block guide">
+  <h2 data-i18n="joi.s2">Entrer avec une invitation</h2>
+  <div>
+    <ol class="steps">
+      <li data-i18n="en.1"><a href="telecharger.html">Installez Tutti</a> et ouvrez-le une première fois.</li>
+      <li data-i18n="en.2">Ouvrez le lien <code>tutti://</code> reçu, ou scannez le QR code avec le téléphone. Sinon, copiez tout le message et collez-le sous « J’ai reçu une invitation ».</li>
+      <li data-i18n="en.3">Indiquez votre nom et ce que vous jouez.</li>
+      <li data-i18n="en.4">Branchez le casque, puis « Rejoindre le salon ».</li>
+    </ol>
+    <div class="module knock">
+      <p data-i18n="en.k">Si le créateur valide lui-même chaque entrée, le bouton devient « Demander à entrer ». Un code à quatre chiffres s’affiche : lisez-le-lui à voix haute, par téléphone par exemple, pour qu’il sache que c’est bien vous.</p>
+      <div class="lcd code" aria-hidden="true">4 7 1 9</div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap block guide">
+  <h2 data-i18n="joi.s3">Une fois dans le salon</h2>
+  <dl class="spec">
+    <div><dt data-i18n="in.1">Votre mixage</dt><dd data-i18n="in.1d">Volume, panoramique, muet et solo ne changent que ce que vous entendez, vous.</dd></div>
+    <div><dt data-i18n="in.2">Entendre votre retard</dt><dd data-i18n="in.2d">L’option « Jouer seul », dans les réglages audio, vous renvoie votre propre son par le relais. À essayer au casque, avant l’arrivée des autres.</dd></div>
+    <div><dt data-i18n="in.3">Le son accroche</dt><dd data-i18n="in.3d">Passez en câble si possible, et gardez la qualité « Opus automatique ». En Wi-Fi ou en 4G, choisissez les paquets les plus longs.</dd></div>
+    <div><dt data-i18n="in.4">Sur Android</dt><dd data-i18n="in.4d">Une notification reste affichée pendant la répétition : elle permet à Tutti de continuer quand vous quittez l’écran.</dd></div>
+  </dl>
+</section>
+
+<section class="wrap block guide" id="inviter">
+  <h2 data-i18n="joi.s4">Créer le salon et inviter</h2>
+  <div>
+    <ol class="steps">
+      <li data-i18n="cr.1">Saisissez l’adresse du relais dans « Serveur » et choisissez un nom de salon. Le dé en propose un au hasard.</li>
+      <li data-i18n="cr.2">Activez « Salon protégé » pour chiffrer la répétition et n’admettre que les personnes invitées.</li>
+      <li data-i18n="cr.3">Rejoignez le salon, puis « Inviter » : copiez le message ou montrez le QR code.</li>
+    </ol>
+    <p data-i18n="cr.p">Pas encore de relais ? <a href="relais.html">Héberger le relais</a></p>
+  </div>
+</section>
+</main>
+<footer class="wrap">
+  <span class="brand">TUT<span>TI</span></span>
+  <p data-i18n="foot.p">Répétition en ligne à faible latence</p>
+  <nav aria-label="Pied de page" data-i18n-aria-label="foot.nav">
+      <a href="telecharger.html" data-i18n="nav.dl">Télécharger</a>
+      <a href="relais.html" data-i18n="nav.relay">Héberger le relais</a>
+      <a href="rejoindre.html" data-i18n="nav.join">Rejoindre</a>
+      <a href="securite.html" data-i18n="nav.sec">Sécurité</a>
+  </nav>
+</footer>
+</body>
+</html>
