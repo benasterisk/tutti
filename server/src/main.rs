@@ -22,6 +22,16 @@ const PEER_TIMEOUT: Duration = Duration::from_secs(5);
 const ROSTER_EVERY: Duration = Duration::from_secs(1);
 const MAX_PEERS_PER_ROOM: usize = 16;
 const MAX_PEERS: usize = 256;
+// Limits that keep one stranger from filling or flooding a relay open to everybody.
+/// Connections from one address: a band behind one router, each with several inputs.
+const MAX_PEERS_PER_IP: usize = 24;
+const MAX_ROOMS: usize = 64;
+/// HELLO datagrams taken from one address in a second.
+const MAX_HELLOS_PER_IP: u32 = 30;
+/// Audio datagrams relayed for one musician in a second (the smallest frame makes 750).
+const MAX_AUDIO_PER_PEER: u32 = 1600;
+/// Chat lines, signals and room settings taken from one musician in a second.
+const MAX_TALK_PER_PEER: u32 = 12;
 /// How long an exclusion or a closed room lasts.
 pub const BLOCK_FOR: Duration = Duration::from_secs(600);
 
@@ -62,6 +72,8 @@ pub struct Peer {
     pub video_addr: Option<SocketAddr>,
     /// Video bytes accepted from it during the current second.
     video_tick: u32,
+    /// Chat lines, signals and room settings during the current second.
+    talk_tick: u32,
 }
 
 pub struct State {
@@ -79,6 +91,8 @@ pub struct State {
     pub listing: directory::Listing,
     /// What the masters of the rooms have said about them (public rooms only matter).
     pub rooms: HashMap<String, directory::RoomInfo>,
+    /// HELLO datagrams per address during the current second.
+    hellos: HashMap<IpAddr, u32>,
 }
 
 fn random_token() -> u32 {
@@ -122,6 +136,7 @@ fn main() -> std::io::Result<()> {
         net: net::Net::new(),
         listing: directory::Listing::load(),
         rooms: HashMap::new(),
+        hellos: HashMap::new(),
     }));
     admin::spawn(state.clone());
     net::spawn(state.clone(), port);
@@ -155,7 +170,7 @@ fn main() -> std::io::Result<()> {
                         dests.clear();
                         let mut sender = None;
                         if let Some(p) = st.peers.get_mut(&from) {
-                            if p.token == token && !p.knocking {
+                            if p.token == token && !p.knocking && p.tick_packets < MAX_AUDIO_PER_PEER {
                                 p.active = true;
                                 p.last_seen = now;
                                 p.packets += 1;
@@ -237,8 +252,15 @@ fn main() -> std::io::Result<()> {
                         }
                     }
                     proto::HELLO => {
-                        if let Some((flags, room, name, group, instrument)) = proto::parse_hello(&buf[..len]) {
-                            let blocked = st.banned.contains_key(&from.ip())
+                        let hellos = st.hellos.entry(from.ip()).or_insert(0);
+                        *hellos += 1;
+                        let allowed = *hellos <= MAX_HELLOS_PER_IP;
+                        if let Some((flags, room, name, group, instrument)) = proto::parse_hello(&buf[..len]).filter(|_| allowed) {
+                            // Names are shown to strangers: no control characters, nothing empty.
+                            let (room, name) = (proto::tidy(&room, proto::MAX_NAME), proto::tidy(&name, proto::MAX_NAME));
+                            let blocked = room.is_empty()
+                                || name.is_empty()
+                                || st.banned.contains_key(&from.ip())
                                 || st.closed_rooms.contains_key(&room);
                             if !blocked {
                                 let gate = proto::hello_gate(&buf[..len]);
@@ -248,7 +270,10 @@ fn main() -> std::io::Result<()> {
                     }
                     proto::CHAT if len >= 8 && len <= 8 + proto::MAX_CHAT => {
                         let token = proto::token_of(&buf[..len]);
-                        let sender = st.peers.get(&from).filter(|p| Some(p.token) == token && !p.knocking).map(|p| (p.id, p.room.clone()));
+                        let sender = st.peers.get_mut(&from).filter(|p| Some(p.token) == token && !p.knocking && p.talk_tick < MAX_TALK_PER_PEER).map(|p| {
+                            p.talk_tick += 1;
+                            (p.id, p.room.clone())
+                        });
                         if let Some((id, room)) = sender {
                             // CHAT -> SAID in place: [.., T, SAID, id] then msg and text.
                             buf[3] = proto::MAGIC;
@@ -264,7 +289,8 @@ fn main() -> std::io::Result<()> {
                     proto::SIGNAL if len > 7 && len <= 7 + proto::MAX_SIGNAL => {
                         let token = proto::token_of(&buf[..len]);
                         let to = buf[6];
-                        let sender = st.peers.get_mut(&from).filter(|p| Some(p.token) == token).map(|p| {
+                        let sender = st.peers.get_mut(&from).filter(|p| Some(p.token) == token && p.talk_tick < MAX_TALK_PER_PEER).map(|p| {
+                            p.talk_tick += 1;
                             p.active = true;
                             p.last_seen = now;
                             (p.id, p.room.clone(), p.knocking)
@@ -293,7 +319,10 @@ fn main() -> std::io::Result<()> {
                     }
                     proto::ROOMINFO if len >= 7 && len <= 7 + proto::MAX_COMMENT => {
                         let token = proto::token_of(&buf[..len]);
-                        let sender = st.peers.get(&from).filter(|p| Some(p.token) == token && !p.knocking).map(|p| (p.id, p.room.clone()));
+                        let sender = st.peers.get_mut(&from).filter(|p| Some(p.token) == token && !p.knocking && p.talk_tick < MAX_TALK_PER_PEER).map(|p| {
+                            p.talk_tick += 1;
+                            (p.id, p.room.clone())
+                        });
                         if let Some((id, room)) = sender {
                             // Only the room's master speaks for it, and only an open room on a public relay is listed.
                             if directory::master(&st.peers, &room) == Some(id) && !room.starts_with(proto::PROTECTED) {
@@ -320,6 +349,7 @@ fn main() -> std::io::Result<()> {
         if now.duration_since(last_roster) >= ROSTER_EVERY {
             last_roster = now;
             st.banned.retain(|_, until| *until > now);
+            st.hellos.clear();
             st.closed_rooms.retain(|_, until| *until > now);
             st.peers.retain(|_, p| {
                 let keep = now.duration_since(p.last_seen) < PEER_TIMEOUT;
@@ -333,6 +363,7 @@ fn main() -> std::io::Result<()> {
             st.gates.retain(|room, _| peers.values().any(|p| !p.knocking && &p.room == room));
             for p in st.peers.values_mut() {
                 p.video_tick = 0;
+                p.talk_tick = 0;
                 p.pps = std::mem::take(&mut p.tick_packets);
                 p.bps = std::mem::take(&mut p.tick_bytes) * 8;
             }
@@ -521,8 +552,17 @@ fn hello(
         }
         peers.remove(&from);
     }
-    if peers.len() >= MAX_PEERS {
+    if peers.len() >= MAX_PEERS || peers.keys().filter(|a| a.ip() == from.ip()).count() >= MAX_PEERS_PER_IP {
         return;
+    }
+    // A new room, when the relay already holds as many as it takes.
+    if !peers.values().any(|p| p.room == room) {
+        let mut rooms: Vec<&str> = peers.values().map(|p| p.room.as_str()).collect();
+        rooms.sort_unstable();
+        rooms.dedup();
+        if rooms.len() >= MAX_ROOMS {
+            return;
+        }
     }
     if knocking && peers.values().filter(|p| p.knocking && p.room == room).count() >= MAX_KNOCKING {
         return;
@@ -560,6 +600,7 @@ fn hello(
         rx_loss_at: None,
         video_addr: None,
         video_tick: 0,
+        talk_tick: 0,
     };
     if knocking {
         println!("? {} knocks at '{}' from {}", p.name, p.room, from);

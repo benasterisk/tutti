@@ -15,4 +15,11 @@ services:
     volumes:
       - ./data:/data
     env_file: .env
+    # The relay needs no privilege at all: it only opens ports above 1024 and writes in /data.
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    pids_limit: 200
+    mem_limit: 256m
     restart: unless-stopped
