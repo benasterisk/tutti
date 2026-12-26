@@ -3,18 +3,13 @@
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const lang = () => document.documentElement.lang === "fr" ? "fr" : "en";
-  const T = {
-    fr: { count1: "1 avis", count: "{n} avis", sending: "Envoi…", invalid: "Remplissez tous les champs (au moins dix caractères de texte).",
-          reviewOk: "Merci ! Votre avis sera publié après vérification.", reviewErr: "L’avis n’a pas pu être envoyé. Réessayez dans quelques minutes.",
-          tooFast: "Vous venez déjà d’envoyer un avis : attendez un moment avant le suivant.",
-          sent: "Merci ! Votre message est parti.", sendErr: "Le message n’a pas pu être envoyé. Réessayez plus tard." },
-    en: { count1: "1 review", count: "{n} reviews", sending: "Sending…", invalid: "Fill in every field (at least ten characters of text).",
-          reviewOk: "Thank you! Your review will be published after a check.", reviewErr: "The review could not be sent. Try again in a few minutes.",
-          tooFast: "You have just sent a review: wait a moment before the next one.",
-          sent: "Thank you! Your message has been sent.", sendErr: "The message could not be sent. Try again later." },
-  };
-  const t = (key) => T[lang()][key];
+  const lang = () => document.documentElement.lang || "fr";
+  // French is here; the other languages are in the site's dictionaries (keys "cm.…").
+  const FR = { count1: "1 avis", count: "{n} avis", sending: "Envoi…", invalid: "Remplissez tous les champs (au moins dix caractères de texte).",
+    reviewOk: "Merci ! Votre avis sera publié après vérification.", reviewErr: "L’avis n’a pas pu être envoyé. Réessayez dans quelques minutes.",
+    tooFast: "Vous venez déjà d’envoyer un avis : attendez un moment avant le suivant.",
+    sent: "Merci ! Votre message est parti.", sendErr: "Le message n’a pas pu être envoyé. Réessayez plus tard." };
+  const t = (key) => { const d = (window.TUTTI_TEXTS || {})[lang()]; return d && d["cm." + key] != null ? d["cm." + key] : FR[key]; };
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const stars = (rating) => "★".repeat(Math.round(rating)) + "☆".repeat(5 - Math.round(rating));
 
@@ -81,7 +76,7 @@
   document.addEventListener("DOMContentLoaded", () => {
     load();
     if ($("rv-more")) $("rv-more").addEventListener("click", () => { shown += 12; draw(); });
-    document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => setTimeout(draw, 0)));
+    document.addEventListener("tutti-lang", draw);
 
     const review = $("rv-form");
     if (review) { review.dataset.ok = "reviewOk"; review.dataset.err = "reviewErr"; }

@@ -2,22 +2,46 @@
 (function () {
   "use strict";
   const root = document.documentElement;
-  const texts = window.TUTTI_TEXTS || {};
-  const known = ["fr"].concat(Object.keys(texts));
+  const texts = window.TUTTI_TEXTS = window.TUTTI_TEXTS || {};
   const all = (sel) => Array.from(document.querySelectorAll(sel));
+  // The languages of the application, in its order. French is written in the pages;
+  // each of the others is a dictionary in lang/, loaded when it is chosen.
+  const LANGS = [["en", "English"], ["fr", "Français"], ["es", "Español"], ["de", "Deutsch"], ["pt-BR", "Português (Brasil)"], ["it", "Italiano"],
+    ["nl", "Nederlands"], ["sv", "Svenska"], ["pl", "Polski"], ["ru", "Русский"], ["uk", "Українська"], ["tr", "Türkçe"], ["ar", "العربية"],
+    ["hi", "हिन्दी"], ["zh", "简体中文"], ["ja", "日本語"], ["ko", "한국어"], ["th", "ไทย"], ["vi", "Tiếng Việt"], ["id", "Bahasa Indonesia"]];
+  const codes = LANGS.map((l) => l[0]);
+  const match = (want) => {
+    if (!want) return null;
+    const w = String(want).toLowerCase(), base = w.split("-")[0];
+    return codes.find((c) => c.toLowerCase() === w) || codes.find((c) => c.toLowerCase().split("-")[0] === base) || null;
+  };
 
   /* ───── language: ?lang=, then the last choice, then the browser ───── */
   function firstLanguage() {
-    const asked = new URLSearchParams(location.search).get("lang");
-    if (known.includes(asked)) return asked;
-    try { const kept = localStorage.getItem("tutti-lang"); if (known.includes(kept)) return kept; } catch (e) { /* storage refused */ }
-    return (navigator.language || "fr").toLowerCase().startsWith("fr") ? "fr" : "en";
+    let kept = null;
+    try { kept = localStorage.getItem("tutti-lang"); } catch (e) { /* storage refused */ }
+    for (const want of [new URLSearchParams(location.search).get("lang"), kept].concat(navigator.languages || [navigator.language])) {
+      const hit = match(want);
+      if (hit) return hit;
+    }
+    return "en";
   }
   let lang = firstLanguage();
   root.lang = lang;
   if (lang !== "fr") {              // no flash of French before the page is translated
     root.classList.add("wait");
-    setTimeout(() => root.classList.remove("wait"), 1500);
+    setTimeout(() => root.classList.remove("wait"), 2500);
+  }
+  // Fetches a dictionary once; a failure leaves the page in French rather than empty.
+  const loading = {};
+  function load(code) {
+    if (code === "fr" || texts[code]) return Promise.resolve();
+    return loading[code] || (loading[code] = new Promise((done) => {
+      const s = document.createElement("script");
+      s.src = "lang/" + code + ".js";
+      s.onload = s.onerror = () => done();
+      document.head.appendChild(s);
+    }));
   }
 
   const french = new Map();         // what the pages were written with
@@ -30,12 +54,15 @@
     for (const [attr, read, write] of slots) for (const el of all("[" + attr + "]")) {
       const key = el.getAttribute(attr);
       if (!french.has(attr + key)) french.set(attr + key, read(el));
-      const text = to === "fr" ? french.get(attr + key) : texts[to][key];
+      const text = to === "fr" || !texts[to] || texts[to][key] == null ? french.get(attr + key) : texts[to][key];
       if (text != null) write(el, text);
     }
-    all("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === to)));
+    root.dir = to === "ar" ? "rtl" : "ltr";
+    root.classList.toggle("no-track", ["ar", "hi", "th", "zh", "ja", "ko"].includes(to));
+    all(".lang-select").forEach((sel) => { sel.value = to; sel.setAttribute("aria-label", sel.parentElement.getAttribute("aria-label") || ""); });
     fillDownloads();
     root.classList.remove("wait");
+    document.dispatchEvent(new CustomEvent("tutti-lang"));
   }
 
   /* ───── downloads: everything comes from config.js ───── */
@@ -106,12 +133,26 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    translate(lang);
+    // The language list, the same on every page.
+    all(".langs").forEach((box) => {
+      const sel = document.createElement("select");
+      sel.className = "lang-select";
+      sel.setAttribute("aria-label", box.getAttribute("aria-label") || "Langue");
+      for (const [code, name] of LANGS) {
+        const o = document.createElement("option");
+        o.value = code; o.textContent = name; o.lang = code;
+        sel.appendChild(o);
+      }
+      sel.value = lang;
+      sel.addEventListener("change", () => {
+        const to = sel.value;
+        try { localStorage.setItem("tutti-lang", to); } catch (e) { /* storage refused */ }
+        load(to).then(() => translate(to));
+      });
+      box.replaceChildren(sel);
+    });
+    load(lang).then(() => translate(lang));
     markSystem();
     console_();
-    all("[data-lang]").forEach((b) => b.addEventListener("click", () => {
-      try { localStorage.setItem("tutti-lang", b.dataset.lang); } catch (e) { /* storage refused */ }
-      translate(b.dataset.lang);
-    }));
   });
 })();
