@@ -7,7 +7,7 @@ use std::path::PathBuf;
 use std::process::{Child, Command};
 use tao::dpi::LogicalSize;
 use tao::event::{Event, WindowEvent};
-use tao::event_loop::{ControlFlow, EventLoop};
+use tao::event_loop::ControlFlow;
 use tao::window::WindowBuilder;
 use wry::{WebContext, WebViewBuilder};
 
@@ -100,10 +100,19 @@ fn attach(builder: WebViewBuilder, window: &tao::window::Window) -> wry::Result<
     builder.build(window)
 }
 
-fn message(text: &str) -> String {
+// The relay's texts in every language (the same file as the relay's page).
+const LANG: &str = include_str!("../../server/src/admin_lang.js");
+
+/// A page that says, in the user's language, why the relay did not start.
+fn message(key: &str, detail: &str) -> String {
     format!(
         "<body style='margin:0;display:grid;place-items:center;height:100vh;background:#0e0c0a;color:#ece3d3;\
-         font:18px Bahnschrift,sans-serif;text-align:center;padding:24px'><div><b style='color:#ffb454;letter-spacing:.2em'>TUTTI · RELAIS</b><p>{text}</p></div></body>"
+         font:18px Bahnschrift,sans-serif;text-align:center;padding:24px'><div><b style='color:#ffb454;letter-spacing:.2em'>TUTTI</b><p id='m'></p></div>\
+         <script>{LANG}</script><script>const L = window.TUTTI_RELAY_LANG, codes = Object.keys(L); let lang = 'en';\
+         for (const w of navigator.languages || [navigator.language]) {{ const b = String(w).toLowerCase().split('-')[0];\
+         const hit = L[w] ? w : codes.find((c) => c.toLowerCase().split('-')[0] === b); if (hit) {{ lang = hit; break; }} }}\
+         document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'; document.title = L[lang].title || L.en.title;\
+         document.getElementById('m').textContent = (L[lang][{key:?}] || L.en[{key:?}]).replace('{{0}}', {detail:?});</script></body>"
     )
 }
 
@@ -116,14 +125,16 @@ fn main() {
     // A relay already running, a busy port: the server stops at once.
     std::thread::sleep(std::time::Duration::from_millis(500));
     let trouble = match server.as_mut() {
-        Err(e) => Some(format!("Le relais n'a pas pu démarrer : tutti-server est introuvable à côté de ce programme ({e}).")),
+        Err(e) => Some(message("err_missing", &e.to_string())),
         Ok(child) => match child.try_wait() {
-            Ok(Some(_)) => Some("Le relais n'a pas pu démarrer : un autre relais Tutti tourne déjà sur cet ordinateur, ou le port 4800 est occupé.".to_string()),
+            Ok(Some(_)) => Some(message("err_busy", "")),
             _ => None,
         },
     };
 
-    let event_loop = EventLoop::new();
+    // The page tells its title, in the user's language; the window takes it.
+    let event_loop = tao::event_loop::EventLoopBuilder::<String>::with_user_event().build();
+    let proxy = event_loop.create_proxy();
     let window = WindowBuilder::new()
         .with_title("Tutti · relais")
         .with_window_icon(tao::window::Icon::from_rgba(include_bytes!("../icon-64.rgba").to_vec(), 64, 64).ok())
@@ -133,9 +144,13 @@ fn main() {
         .expect("fenêtre");
     let data = settings_dir().join("relais");
     let mut context = WebContext::new(Some(data));
-    let builder = WebViewBuilder::with_web_context(&mut context).with_background_color((14, 12, 10, 255));
+    let builder = WebViewBuilder::with_web_context(&mut context)
+        .with_background_color((14, 12, 10, 255))
+        .with_document_title_changed_handler(move |title| {
+            let _ = proxy.send_event(title);
+        });
     let builder = match &trouble {
-        Some(text) => builder.with_html(message(text)),
+        Some(page) => builder.with_html(page.clone()),
         None => {
             builder
                 // The page's own requests carry the password too (see admin.html).
@@ -148,6 +163,11 @@ fn main() {
     let mut server = server.ok();
     event_loop.run(move |event, _, control| {
         *control = ControlFlow::Wait;
+        if let Event::UserEvent(title) = &event {
+            if title.starts_with("Tutti") {
+                window.set_title(title);
+            }
+        }
         if let Event::WindowEvent { event: WindowEvent::CloseRequested, .. } = event {
             if let Some(child) = server.as_mut() {
                 let _ = child.kill();

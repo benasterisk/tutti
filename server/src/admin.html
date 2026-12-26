@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,7 +24,10 @@
   .brand { font: 800 26px var(--f-logo); letter-spacing: .02em; color: var(--txt); }
   .brand span { color: var(--amber); }
   .sub { font-size: 14px; letter-spacing: .28em; text-transform: uppercase; color: var(--dim); }
-  .link { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); }
+  .link { margin-inline-start: auto; display: flex; align-items: center; gap: 8px; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); }
+  #lang { font: 500 14px var(--f-label); color: var(--txt); background: #17130f; border: 1px solid #3a3027; border-radius: 6px; padding: 5px 8px; max-width: 170px; }
+  html.no-track * { letter-spacing: 0 !important; }
+  code { direction: ltr; unicode-bidi: isolate; }
   .led { width: 9px; height: 9px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 10px var(--teal); }
   .led.off { background: var(--red); box-shadow: 0 0 10px var(--red); }
 
@@ -64,7 +67,7 @@
 
   .roomhead { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
   .roomhead h2 { margin: 0; flex: 1; color: var(--txt); letter-spacing: .2em; }
-  .roomhead h2 small { color: var(--amber); letter-spacing: .14em; font-size: 11px; margin-left: 8px; }
+  .roomhead h2 small { color: var(--amber); letter-spacing: .14em; font-size: 11px; margin-inline-start: 8px; }
   .unit {
     display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; padding: 9px 12px; border: 1px solid var(--line-soft); border-radius: 8px;
     background: rgba(0,0,0,.22);
@@ -72,11 +75,11 @@
   .unit + .unit { margin-top: 6px; }
   .unit .name { flex: 1 1 190px; min-width: 0; }
   .unit .name b { font: 400 17px var(--f-mono); color: var(--amber); }
-  .unit .name span { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); margin-left: 8px; }
+  .unit .name span { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); margin-inline-start: 8px; }
   .unit .cell { font: 400 13px var(--f-mono); color: var(--dim); white-space: nowrap; }
   .unit .cell b { font-weight: 400; color: var(--txt); }
   .unit .cell.warn b { color: var(--amber); } .unit .cell.bad b { color: var(--red); }
-  .tag { font: 600 10px var(--f-label); letter-spacing: .16em; text-transform: uppercase; padding: 1px 7px; border-radius: 99px; border: 1px solid var(--line); color: var(--dim); margin-left: 6px; }
+  .tag { font: 600 10px var(--f-label); letter-spacing: .16em; text-transform: uppercase; padding: 1px 7px; border-radius: 99px; border: 1px solid var(--line); color: var(--dim); margin-inline-start: 6px; }
   .tag.lock { color: var(--teal); border-color: #1f6a64; }
   .empty { text-align: center; color: var(--dim); padding: 18px 10px; border: 1px dashed var(--line); border-radius: 8px; }
 
@@ -91,34 +94,35 @@
   ul { margin: 0; padding: 0; list-style: none; }
   li { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0; color: var(--dim); }
   li b { color: var(--txt); font: 400 14px var(--f-mono); }
-  li button { margin-left: auto; }
+  li button { margin-inline-start: auto; }
 </style>
 </head>
 <body>
 <main>
   <header>
     <div class="brand">TUT<span>TI</span></div>
-    <span class="sub" id="t-relay"></span>
+    <span class="sub" data-t="relay"></span>
     <span class="link"><i class="led" id="dot"></i><span id="status">…</span></span>
+    <select id="lang"></select>
   </header>
 
   <section class="module">
-    <h2 id="t-address"></h2>
+    <h2 data-t="address_h"></h2>
     <div class="pair">
       <div>
-        <div class="cap" id="t-remote"></div>
-        <div class="address"><div class="lcd" id="public">–</div><button class="calm" data-copy="public"></button></div>
+        <div class="cap" data-t="remote"></div>
+        <div class="address"><div class="lcd" dir="ltr" id="public">–</div><button class="calm" data-copy="public"></button></div>
       </div>
       <div>
-        <div class="cap" id="t-local"></div>
-        <div class="address"><div class="lcd" id="address">–</div><button class="calm" data-copy="address"></button></div>
+        <div class="cap" data-t="local"></div>
+        <div class="address"><div class="lcd" dir="ltr" id="address">–</div><button class="calm" data-copy="address"></button></div>
       </div>
     </div>
     <p class="hint" id="hint"></p>
   </section>
 
   <section class="module" id="access">
-    <h2 id="t-access"></h2>
+    <h2 data-t="access_h"></h2>
     <div class="state"><i class="led" id="net-led"></i><b id="net-title"></b></div>
     <p class="hint" id="net-text"></p>
     <ol class="steps" id="net-steps" hidden></ol>
@@ -128,22 +132,56 @@
   <div id="rooms"></div>
   <section class="module" id="blocked" hidden></section>
 </main>
+<script>/*TUTTI_RELAY_LANG*/</script>
 <script>
 const $ = (id) => document.getElementById(id);
-// French for French speakers, English for everybody else.
-const FR = (navigator.language || "").toLowerCase().startsWith("fr");
-const L = (fr, en) => FR ? fr : en;
-document.documentElement.lang = FR ? "fr" : "en";
-document.title = L("Tutti · relais", "Tutti · relay");
-$("t-relay").textContent = L("relais", "relay");
-$("t-address").textContent = L("Adresse à donner aux musiciens", "Address to give to the musicians");
-$("t-remote").textContent = L("À distance (par Internet)", "Remote (over the Internet)");
-$("t-local").textContent = L("Sur place (même réseau)", "On site (same network)");
-$("t-access").textContent = L("Accès depuis Internet", "Access from the Internet");
-document.querySelectorAll("[data-copy]").forEach((b) => { b.textContent = L("Copier", "Copy"); });
+// ───── languages: the dictionaries come from server/i18n (see tools/relay_i18n.py) ─────
+const LANGS = window.TUTTI_RELAY_LANG || {};
+const LANG_CODES = Object.keys(LANGS);
+function pickLang() {
+  let saved = null;
+  try { saved = localStorage.getItem("tutti.relay.lang"); } catch (e) {}
+  for (const want of [new URLSearchParams(location.search).get("lang"), saved, ...(navigator.languages || [navigator.language])]) {
+    if (!want) continue;
+    if (LANGS[want]) return want;
+    const base = want.toLowerCase().split("-")[0];
+    const hit = LANG_CODES.find((c) => c.toLowerCase().split("-")[0] === base);
+    if (hit) return hit;
+  }
+  return LANGS.en ? "en" : LANG_CODES[0];
+}
+let lang = pickLang();
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const text = (key) => (LANGS[lang] && LANGS[lang][key]) || (LANGS.en && LANGS.en[key]) || key;
+// t: plain text. th: markup, the text escaped and its {0} replaced by markup given here.
+const t = (key, ...args) => text(key).replace(/\{(\d)\}/g, (_, i) => args[i]);
+const th = (key, ...args) => esc(text(key)).replace(/\{(\d)\}/g, (_, i) => args[i]);
+const code = (s) => `<code>${esc(s)}</code>`;
+const ltr = (s) => `<bdi dir="ltr">${s}</bdi>`;   // figures and units keep their order in Arabic
+// The relay names instruments in French; here they are in the chosen language.
+const INSTRUMENT = { voix: "ins_voice", guitare: "ins_guitar", basse: "ins_bass", batterie: "ins_drums", clavier: "ins_keys", autre: "ins_other", piste: "track" };
 const dur = (s) => s < 60 ? s + " s" : s < 3600 ? Math.floor(s / 60) + " min" : Math.floor(s / 3600) + " h " + Math.floor(s % 3600 / 60) + " min";
 const setText = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
+
+let last = null, online = null;
+function applyLang() {
+  const root = document.documentElement;
+  root.lang = lang;
+  root.dir = lang === "ar" ? "rtl" : "ltr";
+  root.classList.toggle("no-track", ["ar", "hi", "th", "zh", "ja", "ko"].includes(lang));   // scripts that letter-spacing breaks
+  document.title = t("title");
+  document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = t(el.dataset.t); });
+  document.querySelectorAll("[data-copy]").forEach((b) => { b.textContent = t("copy"); });
+  $("lang").setAttribute("aria-label", t("language"));
+  stepsShown = null;
+  if (last) render(last);
+  showStatus();
+}
+function showStatus() {
+  if (online === null) return;
+  $("dot").className = online ? "led" : "led off";
+  $("status").textContent = t(online ? "running" : "stopped");
+}
 
 // Whether the musicians outside can come in, and what to do when they cannot.
 let stepsShown = "";
@@ -152,41 +190,29 @@ function renderNet(d) {
   const withPort = (h) => h ? h + (port !== 4800 ? ":" + port : "") : "";
   setText("public", n.external && !(n.shared && n.source === "upnp") ? withPort(n.external) : "–");
   setText("address", local ? withPort(local) : "–");
-  $("hint").textContent = local
-    ? L("À saisir dans le champ « Serveur » de Tutti ; les invitations écrites depuis Tutti la contiennent déjà. Sur cet ordinateur lui-même : 127.0.0.1.",
-        "To type in Tutti's “Server” field; invitations written from Tutti already hold it. On this very computer: 127.0.0.1.")
-    : L("Aucun réseau détecté : branchez le câble ou le Wi-Fi.", "No network found: plug the cable in or join the Wi-Fi.");
+  setText("hint", local ? t("hint") : t("no_network"));
 
-  let led = "led", title, text, manual = false;
+  let led = "led", title, text = "", manual = false;
   if (n.shared) {
-    led = "led off"; manual = false;
-    title = L("Pas joignable depuis Internet", "Not reachable from the Internet");
-    text = L("Votre box n'a pas d'adresse publique à elle : le fournisseur d'accès la partage entre plusieurs clients (fréquent en 4G/5G), ou un second routeur est placé devant. Ouvrir des ports ici ne suffira pas. Demandez une adresse IP publique (« IP fixe », « full stack ») à votre fournisseur, ou hébergez le relais ailleurs.",
-             "Your router has no public address of its own: the provider shares one between customers (common on 4G/5G), or a second router sits in front. Opening ports here will not be enough. Ask your provider for a public IP address, or host the relay elsewhere.");
+    led = "led off";
+    title = t("shared_t"); text = t("shared_p");
   } else if (n.upnp === "open") {
-    title = L("Ports ouverts automatiquement", "Ports opened automatically");
-    text = L(`La box a accepté de rediriger les ports UDP ${port} et ${port + 1} vers cet ordinateur (UPnP). Rien d'autre à faire ; la redirection est renouvelée tant que le relais tourne.`,
-             `The router agreed to forward UDP ports ${port} and ${port + 1} to this computer (UPnP). Nothing else to do; the forwarding is renewed while the relay runs.`);
+    title = t("open_t"); text = t("open_p", port, port + 1);
   } else if (n.upnp === "searching") {
     led = "led wait";
-    title = L("Recherche de la box…", "Looking for the router…");
-    text = "";
+    title = t("searching_t");
   } else if (n.upnp === "off") {
     led = "led wait"; manual = true;
-    title = L("Ouverture automatique désactivée", "Automatic opening switched off");
-    text = L("Les ports doivent être ouverts à la main dans la box :", "The ports must be opened by hand in the router:");
+    title = t("off_t"); text = t("off_p");
   } else {
     led = "led off"; manual = true;
-    title = L("Ouverture automatique impossible", "Automatic opening failed");
-    const why = /^in_use/.test(n.detail)
-      ? L(`le port ${n.detail.slice(7)} est déjà redirigé vers un autre appareil — un autre relais Tutti tourne peut-être dans la maison ; supprimez l'ancienne redirection dans la box, ou arrêtez l'autre relais`,
-          `port ${n.detail.slice(7)} is already forwarded to another device — another Tutti relay may be running in the house; delete the old forwarding in the router, or stop the other relay`)
-      : n.detail === "not_allowed" ? L("elle n'autorise pas cette opération", "it does not allow this operation")
-      : /^code /.test(n.detail) ? L("erreur UPnP " + n.detail.slice(5), "UPnP error " + n.detail.slice(5))
-      : n.detail;
-    text = n.upnp === "refused"
-      ? L(`La box a refusé : ${why}. Sinon, ouvrez les ports à la main :`, `The router refused: ${why}. Otherwise, open the ports by hand:`)
-      : L("La box n'a pas répondu : la fonction UPnP y est sans doute désactivée. Ouvrez les ports à la main :", "The router did not answer: its UPnP feature is probably switched off. Open the ports by hand:");
+    title = t("failed_t");
+    const detail = n.detail || "";
+    const why = /^in_use/.test(detail) ? t("why_in_use", detail.slice(7))
+      : detail === "not_allowed" ? t("why_not_allowed")
+      : /^code /.test(detail) ? t("why_code", detail.slice(5))
+      : detail;
+    text = n.upnp === "refused" ? t("refused_p", why) : t("silent_p");
   }
   $("net-led").className = led;
   setText("net-title", title);
@@ -194,19 +220,13 @@ function renderNet(d) {
 
   const gate = n.gateway || (local ? local.replace(/\.\d+$/, ".1") : "192.168.1.1");
   const alt = local ? local.replace(/\.\d+$/, ".254") : "192.168.1.254";
-  const steps = !manual || !local ? "" : (FR ? [
-    `Ouvrez l'interface de votre box ou routeur dans un navigateur : <code>http://${gate}</code>${n.gateway ? "" : ` (ou <code>http://${alt}</code> ; l'adresse figure sur l'étiquette de la box)`}.`,
-    `Cherchez la page « Redirection de ports » — selon les marques : « NAT/PAT », « Port forwarding », « Virtual server », « Gestion des ports », « Jeux et applications ».`,
-    `Créez deux règles : protocole <code>UDP</code>, port <code>${port}</code> → adresse <code>${local}</code>, port <code>${port}</code> ; puis <code>UDP</code>, port <code>${port + 1}</code> → <code>${local}</code>, port <code>${port + 1}</code>.`,
-    `Conseillé : réservez l'adresse <code>${local}</code> à cet ordinateur (« bail DHCP statique », « réservation DHCP »), sinon elle peut changer.`,
-    `Autre solution : activez « UPnP » (ou « UPnP IGD ») dans la box, puis fermez et relancez ce relais.`,
-  ] : [
-    `Open your router's settings in a browser: <code>http://${gate}</code>${n.gateway ? "" : ` (or <code>http://${alt}</code>; the address is printed on the router's label)`}.`,
-    `Look for “Port forwarding” — depending on the brand: “NAT”, “Virtual server”, “Port mapping”, “Applications & gaming”.`,
-    `Create two rules: protocol <code>UDP</code>, port <code>${port}</code> → address <code>${local}</code>, port <code>${port}</code>; then <code>UDP</code>, port <code>${port + 1}</code> → <code>${local}</code>, port <code>${port + 1}</code>.`,
-    `Recommended: reserve the address <code>${local}</code> for this computer (“static DHCP lease”, “DHCP reservation”), or it may change.`,
-    `Alternatively: turn “UPnP” (or “UPnP IGD”) on in the router, then close and restart this relay.`,
-  ]).map((x) => `<li>${x}</li>`).join("");
+  const steps = !manual || !local ? "" : [
+    n.gateway ? th("step1", code("http://" + gate)) : th("step1_alt", code("http://" + gate), code("http://" + alt)),
+    th("step2"),
+    th("step3", code("UDP"), code(port), code(local), code(port + 1)),
+    th("step4", code(local)),
+    th("step5"),
+  ].map((x) => `<li>${x}</li>`).join("");
   if (steps !== stepsShown) { stepsShown = steps; $("net-steps").innerHTML = steps; }
   $("net-steps").hidden = !steps;
 }
@@ -220,50 +240,52 @@ async function post(path, params, question) {
 }
 
 function render(d) {
+  last = d;
   const rooms = {};
   for (const p of d.peers) (rooms[p.room] ||= []).push(p);
   const names = Object.keys(rooms).sort();
   const kbps = d.peers.reduce((a, p) => a + p.kbps, 0);
   const inside = d.peers.filter((p) => !p.knocking).length;
+  const tag = (key, cls) => `<span class="tag${cls || ""}">${th(key)}</span>`;
 
   renderNet(d);
 
   $("stats").innerHTML = [
-    [names.length, names.length > 1 ? L("salons ouverts", "open rooms") : L("salon ouvert", "open room")],
-    [inside, inside > 1 ? L("entrées connectées", "inputs connected") : L("entrée connectée", "input connected")],
-    [kbps >= 1000 ? (kbps / 1000).toFixed(1) + " Mbit/s" : kbps + " kbit/s", L("débit entrant", "incoming")],
-    [dur(d.uptime), L("en marche", "running") + " · v" + esc(d.version)],
-  ].map(([v, l]) => `<div class="lcd stat"><b>${v}</b><span>${l}</span></div>`).join("");
+    [names.length, th("stat_rooms")],
+    [inside, th("stat_inputs")],
+    [kbps >= 1000 ? (kbps / 1000).toFixed(1) + " Mbit/s" : kbps + " kbit/s", th("stat_incoming")],
+    [dur(d.uptime), th("stat_running") + " · v" + esc(d.version)],
+  ].map(([v, l]) => `<div class="lcd stat"><b>${ltr(v)}</b><span>${l}</span></div>`).join("");
 
   $("rooms").innerHTML = names.length ? names.map((room) => {
     const locked = room.startsWith("~");
     const rows = rooms[room].map((p) => {
       const loss = p.sent_ms + p.lost_ms > 0 ? 100 * p.lost_ms / (p.sent_ms + p.lost_ms) : 0;
       const cls = loss > 2 ? "bad" : loss > 0.2 ? "warn" : "";
-      const tags = (p.knocking ? `<span class="tag">${L("à la porte", "at the door")}</span>` : "")
-                 + (p.sealed ? `<span class="tag lock">${L("chiffré", "encrypted")}</span>` : "")
-                 + (p.send_only ? `<span class="tag">${L("entrée supplémentaire", "extra input")}</span>` : "")
-                 + (p.echo ? `<span class="tag">${L("écho", "echo")}</span>` : "")
-                 + (p.active ? "" : `<span class="tag">${L("en attente", "pending")}</span>`);
+      const tags = (p.knocking ? tag("tag_door") : "")
+                 + (p.sealed ? tag("tag_sealed", " lock") : "")
+                 + (p.send_only ? tag("tag_extra") : "")
+                 + (p.echo ? tag("tag_echo") : "")
+                 + (p.active ? "" : tag("tag_pending"));
       return `<div class="unit">
-        <div class="name"><b>${esc(p.name)}</b><span>${esc(p.instrument)}</span>${tags}</div>
-        <div class="cell">${esc(p.addr)}</div>
-        <div class="cell"><b>${dur(p.since)}</b></div>
-        <div class="cell"><b>${p.kbps}</b> kbit/s${p.knocking || p.sealed ? "" : p.opus ? " Opus" : " PCM"}</div>
-        <div class="cell ${cls}">${L("perdu", "lost")} <b>${p.sealed ? "–" : loss.toFixed(loss < 10 ? 2 : 0) + " %"}</b>${p.rx_loss ? L(" · reçoit à <b>" + p.rx_loss + " %</b> de pertes", " · receives with <b>" + p.rx_loss + " %</b> loss") : ""}</div>
-        <button data-kick="${p.id}" data-room="${esc(room)}" data-name="${esc(p.name)}">${L("Exclure", "Kick")}</button>
+        <div class="name"><b>${esc(p.name)}</b><span>${INSTRUMENT[p.instrument] ? th(INSTRUMENT[p.instrument]) : esc(p.instrument)}</span>${tags}</div>
+        <div class="cell" dir="ltr">${esc(p.addr)}</div>
+        <div class="cell"><b dir="ltr">${dur(p.since)}</b></div>
+        <div class="cell">${ltr(`<b>${p.kbps}</b> kbit/s${p.knocking || p.sealed ? "" : p.opus ? " Opus" : " PCM"}`)}</div>
+        <div class="cell ${cls}">${th("lost")} <b dir="ltr">${p.sealed ? "–" : loss.toFixed(loss < 10 ? 2 : 0) + " %"}</b>${p.rx_loss ? " · " + th("rx_loss", `<b dir="ltr">${p.rx_loss}</b>`) : ""}</div>
+        <button data-kick="${p.id}" data-room="${esc(room)}" data-name="${esc(p.name)}">${th("kick")}</button>
       </div>`;
     }).join("");
     return `<section class="module">
-      <div class="roomhead"><h2>${locked ? L("Salon protégé", "Protected room") : esc(room)}${locked ? `<small>${esc(room.slice(1, 9))}</small>` : ""}</h2><button data-close="${esc(room)}">${L("Fermer le salon", "Close the room")}</button></div>
+      <div class="roomhead"><h2>${locked ? th("protected_room") : esc(room)}${locked ? `<small>${esc(room.slice(1, 9))}</small>` : ""}</h2><button data-close="${esc(room)}">${th("close_room")}</button></div>
       ${rows}
     </section>`;
-  }).join("") : `<section class="module"><h2>${L("Salons", "Rooms")}</h2><div class="empty">${L("Aucun musicien connecté pour l’instant.", "No musician connected yet.")}</div></section>`;
+  }).join("") : `<section class="module"><h2>${th("rooms")}</h2><div class="empty">${th("empty")}</div></section>`;
 
-  const items = d.banned.map((b) => `<li>${L("Adresse", "Address")} <b>${esc(b.ip)}</b> ${L("exclue encore", "kicked for another")} ${dur(b.left)} <button class="calm" data-unip="${esc(b.ip)}">${L("Lever", "Lift")}</button></li>`)
-    .concat(d.closed.map((c) => `<li>${L("Salon", "Room")} <b>${esc(c.room)}</b> ${L("fermé encore", "closed for another")} ${dur(c.left)} <button class="calm" data-unroom="${esc(c.room)}">${L("Rouvrir", "Reopen")}</button></li>`));
+  const items = d.banned.map((b) => `<li>${th("ban_ip", `<b dir="ltr">${esc(b.ip)}</b>`, ltr(dur(b.left)))} <button class="calm" data-unip="${esc(b.ip)}">${th("lift")}</button></li>`)
+    .concat(d.closed.map((c) => `<li>${th("ban_room", `<b>${esc(c.room)}</b>`, ltr(dur(c.left)))} <button class="calm" data-unroom="${esc(c.room)}">${th("reopen")}</button></li>`));
   $("blocked").hidden = !items.length;
-  $("blocked").innerHTML = items.length ? `<h2>${L("Blocages en cours", "Current blocks")}</h2><ul>${items.join("")}</ul>` : "";
+  $("blocked").innerHTML = items.length ? `<h2>${th("blocks_h")}</h2><ul>${items.join("")}</ul>` : "";
 }
 
 document.addEventListener("click", async (e) => {
@@ -273,11 +295,11 @@ document.addEventListener("click", async (e) => {
   if (d.copy) {
     const text = $(d.copy).textContent;
     if (text === "–") return;
-    try { await navigator.clipboard.writeText(text); b.textContent = L("Copié", "Copied"); } catch (err) { getSelection().selectAllChildren($(d.copy)); }
-    setTimeout(() => { b.textContent = L("Copier", "Copy"); }, 1400);
+    try { await navigator.clipboard.writeText(text); b.textContent = t("copied"); } catch (err) { getSelection().selectAllChildren($(d.copy)); }
+    setTimeout(() => { b.textContent = t("copy"); }, 1400);
   }
-  else if (d.kick) post("/api/kick", { room: d.room, id: d.kick }, L(`Exclure ${d.name} pendant 10 minutes ? Toutes les entrées venant de la même adresse seront coupées.`, `Kick ${d.name} out for 10 minutes? Every input coming from the same address will be cut.`));
-  else if (d.close) post("/api/close", { room: d.close }, L("Fermer ce salon pendant 10 minutes ?", "Close this room for 10 minutes?"));
+  else if (d.kick) post("/api/kick", { room: d.room, id: d.kick }, t("kick_q", d.name));
+  else if (d.close) post("/api/close", { room: d.close }, t("close_q"));
   else if (d.unip) post("/api/unblock", { ip: d.unip });
   else if (d.unroom) post("/api/unblock", { room: d.unroom });
 });
@@ -287,11 +309,20 @@ async function refresh() {
     const r = await call("/api/state");
     if (!r.ok) throw new Error(r.status);
     render(await r.json());
-    $("dot").className = "led"; $("status").textContent = L("en service", "running");
+    online = true;
   } catch (e) {
-    $("dot").className = "led off"; $("status").textContent = L("relais arrêté", "relay stopped");
+    online = false;
   }
+  showStatus();
 }
+$("lang").innerHTML = LANG_CODES.map((c) => `<option value="${c}">${esc(LANGS[c]._name)}</option>`).join("");
+$("lang").value = lang;
+$("lang").onchange = () => {
+  lang = $("lang").value;
+  try { localStorage.setItem("tutti.relay.lang", lang); } catch (e) {}
+  applyLang();
+};
+applyLang();
 refresh();
 setInterval(refresh, 1000);
 </script>

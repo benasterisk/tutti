@@ -12,6 +12,12 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 const PAGE: &str = include_str!("admin.html");
+// The texts of the page in every language, built by tools/relay_i18n.py.
+pub const LANG: &str = include_str!("admin_lang.js");
+
+fn page() -> String {
+    PAGE.replace("/*TUTTI_RELAY_LANG*/", LANG)
+}
 
 pub fn spawn(state: Arc<Mutex<State>>) {
     let Some(password) = std::env::var("TUTTI_ADMIN_PASSWORD").ok().filter(|p| !p.is_empty()) else {
@@ -72,7 +78,7 @@ fn serve(mut s: TcpStream, state: &Mutex<State>, password: &str) -> std::io::Res
     // The page itself holds no information: it is given to anyone, and asks for the
     // password when it reads the relay's state. (The relay's own window gives it for the user.)
     if method == "GET" && target.split('?').next() == Some("/") {
-        return respond(&mut s, "200 OK", "text/html; charset=utf-8", "", PAGE);
+        return respond(&mut s, "200 OK", "text/html; charset=utf-8", "", &page());
     }
     if !authorized {
         if header("authorization").is_some() {
@@ -95,7 +101,7 @@ fn serve(mut s: TcpStream, state: &Mutex<State>, password: &str) -> std::io::Res
         })
     };
     match (method, path) {
-        ("GET", "/") => respond(&mut s, "200 OK", "text/html; charset=utf-8", "", PAGE),
+        ("GET", "/") => respond(&mut s, "200 OK", "text/html; charset=utf-8", "", &page()),
         ("GET", "/api/state") => {
             let body = snapshot(&state.lock().unwrap());
             respond(&mut s, "200 OK", "application/json", "", &body)
