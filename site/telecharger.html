@@ -92,7 +92,7 @@
   <article class="module dl" id="linux" data-os="linux">
     <div class="dl-side">
       <h3>Linux</h3>
-      <p data-i18n="lin.req">Paquet .deb pour ordinateur de bureau, en préparation.</p>
+      <p data-i18n="lin.req">Paquet .deb pour Ubuntu, Debian et leurs dérivés.</p>
       <a class="power" data-file="linux"><i></i><span data-i18n="dl.get">Télécharger</span></a>
       <p class="soon" data-soon="linux" hidden><i class="led amber"></i><span data-i18n="dl.soon">Bientôt</span></p>
       <p class="fname" data-name="linux"></p>
@@ -100,6 +100,7 @@
     <ol class="steps" data-if="linux" hidden>
       <li data-i18n="lin.1">Ouvrez le paquet téléchargé et choisissez « Installer ».</li>
       <li data-i18n="lin.2">Ou, dans un terminal : <code>sudo apt install ./<span data-name="linux"></span></code></li>
+      <li data-i18n="lin.3">Autre distribution : téléchargez l’<a data-file="linuxTar">archive tar.gz</a>, décompressez-la et lancez <code>./tutti</code>, ou <code>./tutti-relais</code> pour le relais. Il faut GTK 3 et WebKitGTK 4.1.</li>
     </ol>
     <p data-unless="linux" data-i18n="lin.wait">La marche d’installation paraîtra avec le paquet. Le relais, lui, tourne déjà sous Linux avec Docker.</p>
   </article>
@@ -159,7 +160,7 @@
   <article class="module dl" id="relais-deb">
     <div class="dl-side">
       <h3 data-i18n="rl.h">Relais Linux, paquet .deb</h3>
-      <p data-i18n="rl.req">En préparation.</p>
+      <p data-i18n="rl.req">Le même paquet que le client : il installe aussi le relais.</p>
       <a class="power" data-file="relayLinux"><i></i><span data-i18n="dl.get">Télécharger</span></a>
       <p class="soon" data-soon="relayLinux" hidden><i class="led amber"></i><span data-i18n="dl.soon">Bientôt</span></p>
       <p class="fname" data-name="relayLinux"></p>

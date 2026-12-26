@@ -17,6 +17,7 @@ window.TUTTI_SITE = {
     macos:        { name: "Tutti-{version}-mac.zip",              ready: true },
     android:      { name: "Tutti-{short}.apk",                    ready: true },
     linux:        { name: "tutti_{version}_amd64.deb",            ready: true },
+    linuxTar:     { name: "tutti-{version}-linux-x86_64.tar.gz",  ready: true },
     relayWindows: { name: "Tutti-Relais-{version}-windows.zip",   ready: true },
     relayMacos:   { name: "Tutti-Relais-{version}-mac.zip",       ready: true },
     relayLinux:   { name: "tutti_{version}_amd64.deb",            ready: true },   // le même paquet contient le client et le relais
