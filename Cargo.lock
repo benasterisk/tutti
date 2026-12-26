@@ -3302,7 +3302,7 @@ checksum = "009dbb7700f11c55ef83aebbe4c0e9cf1f1ac0844bd8d6f00dc38f302026e13a"
 
 [[package]]
 name = "tutti"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "muda",
  "tao",
@@ -3314,7 +3314,7 @@ dependencies = [
 
 [[package]]
 name = "tutti-android"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "jni",
  "tutti-ui",
@@ -3322,7 +3322,7 @@ dependencies = [
 
 [[package]]
 name = "tutti-core"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "chacha20poly1305",
  "cpal",
@@ -3340,11 +3340,11 @@ dependencies = [
 
 [[package]]
 name = "tutti-proto"
-version = "0.6.0"
+version = "0.7.0"
 
 [[package]]
 name = "tutti-server"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "igd-next",
  "tutti-proto",
@@ -3352,7 +3352,7 @@ dependencies = [
 
 [[package]]
 name = "tutti-ui"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "qrcode",
  "serde_json",

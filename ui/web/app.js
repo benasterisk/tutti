@@ -379,6 +379,8 @@ async function join(e) {
   try {
     const r = await api("/api/join", {
       key: secret.key, owner: !!secret.owner,
+      // What we said of this room last time we were its master, if it was public.
+      ...(!secret.key && settings.listed && settings.listed[roomId(settings.server, settings.room)] ? { room_public: true, room_about: settings.listed[roomId(settings.server, settings.room)].about } : {}),
       server: settings.server, room: settings.room, name: settings.name, echo: settings.echo,
       frame: settings.frame, codec: settings.codec, redundancy: true, host: settings.host, input: settings.input, output: settings.output,
       buffer: settings.buffer,
@@ -393,6 +395,55 @@ async function join(e) {
     $("join-error").hidden = false;
   }
   btn.classList.remove("busy");
+}
+
+// The public directory: every relay declared public, and its public rooms.
+async function drawDirectory() {
+  const box = $("public-list");
+  box.innerHTML = "";
+  const note = (key) => { const p = document.createElement("p"); p.className = "pub-note"; p.textContent = t(key); box.append(p); };
+  note("pub_loading");
+  let r = null;
+  try { r = await api("/api/directory"); } catch (e) {}
+  box.innerHTML = "";
+  if (!r || !r.ok) return note("pub_error");
+  if (!r.relays.length) return note("pub_none");
+  const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
+  const address = (relay) => relay.host + (relay.port !== 4800 ? ":" + relay.port : "");
+  const go = (relay, room) => {
+    $("f-server").value = address(relay);
+    if (room) $("f-room").value = room;
+    $("f-secure").checked = false;
+    door = null; altServer = "";
+    $("public-sheet").hidden = true;
+    if (!room) { $("f-room").focus(); return; }
+    if (!$("f-name").value.trim()) { toast(t("pub_name_first")); $("f-name").focus(); return; }
+    $("form").requestSubmit();
+  };
+  for (const relay of r.relays) {
+    const card = el("section", "pub-relay");
+    const head = el("header");
+    head.append(el("b", "", relay.name || address(relay)), el("span", "pub-count", t("pub_relay_count", relay.musicians)));
+    card.append(head);
+    if (relay.about) card.append(el("p", "pub-about", relay.about));
+    for (const room of relay.rooms) {
+      const row = el("div", "pub-room");
+      const text = el("div", "pub-text");
+      text.append(el("b", "", room.name), el("span", "pub-count", t("pub_count", room.count)));
+      if (room.about) text.append(el("p", "", room.about));
+      const btn = el("button", "key send", t("pub_join"));
+      btn.type = "button";
+      btn.onclick = () => go(relay, room.name);
+      row.append(text, btn);
+      card.append(row);
+    }
+    if (!relay.rooms.length) card.append(el("p", "pub-note", t("pub_no_rooms")));
+    const make = el("button", "key", t("pub_create"));
+    make.type = "button";
+    make.onclick = () => go(relay, "");
+    card.append(make);
+    box.append(card);
+  }
 }
 
 // ───────────────────────── controls ─────────────────────────
@@ -877,6 +928,32 @@ function initTalk() {
     drawInvite();
     $("invite-sheet").hidden = false;
   };
+  // ── the public directory: relays and rooms open to everyone ──
+  $("public-btn").onclick = () => { $("public-sheet").hidden = false; drawDirectory(); };
+  $("public-refresh").onclick = drawDirectory;
+  $("public-close").onclick = () => { $("public-sheet").hidden = true; };
+  // ── the room's master lists it in the directory, or not ──
+  $("room-btn").onclick = () => {
+    if (!current) return;
+    const can = current.room_master && current.relay_listed && !current.secure;
+    $("room-note").textContent = current.secure ? t("room_protected") : !current.relay_listed ? t("room_relay_private") : !current.room_master ? t("room_not_master") : "";
+    $("room-note").hidden = can;
+    $("room-public").checked = !!current.room_listed;
+    $("room-about").value = current.room_about || "";
+    $("room-public").disabled = $("room-about").disabled = !can;
+    $("room-save").hidden = !can;
+    $("room-sheet").hidden = false;
+  };
+  $("room-close").onclick = () => { $("room-sheet").hidden = true; };
+  $("room-save").onclick = async () => {
+    const wish = { public: $("room-public").checked, about: $("room-about").value.trim() };
+    const id = roomId(settings.server, settings.room);
+    settings.listed = settings.listed || {};
+    if (wish.public) settings.listed[id] = wish; else delete settings.listed[id];
+    save();
+    await api("/api/room", wish);
+    $("room-sheet").hidden = true;
+  };
   $("invite-ask").onchange = () => { settings.inviteAsk = $("invite-ask").checked; save(); drawInvite(); };
   $("invite-close").onclick = () => { $("invite-sheet").hidden = true; };
   $("invite-copy").onclick = async () => {
@@ -908,6 +985,11 @@ function initDesk() {
 function drawDesk(st) {
   $("room-tape").textContent = st.room;
   $("room-tape").classList.toggle("secure", !!st.secure);
+  // Shown where it means something: on a public relay, in a room that is not protected.
+  $("room-btn").hidden = !st.relay_listed || !!st.secure;
+  $("room-btn").textContent = t(st.room_listed ? "room_public" : "room_private");
+  $("room-btn").classList.toggle("on", !!st.room_listed);
+  $("room-btn").title = st.room_about || "";
   drawKnocks(st.knocks || []);
   $("link").classList.toggle("on", st.connected);
   $("link-text").textContent = t(st.connected ? "online" : "connecting");
@@ -1019,6 +1101,12 @@ function demoApi(path, body) {
   if (path.startsWith("/api/devices")) return { hosts: ["ASIO", "WASAPI"], inputs: ["GCS-5"], outputs: ["GCS-5"], channels: 6 };
   if (path === "/api/join") { demo.joined = true; demo.me = body; return { ok: true }; }
   if (path === "/api/leave") { demo.joined = false; return { ok: true }; }
+  if (path === "/api/room") { demo.room = body; return { ok: true }; }
+  if (path === "/api/directory") return { ok: true, relays: [
+    { host: "203.0.113.7", port: 4800, name: "Le Garage", about: "Rock et blues, tous niveaux. Le relais tourne le soir.", musicians: 5, rooms: [
+      { name: "boeuf-du-jeudi", about: "Blues en mi, entrez quand vous voulez", count: 3 },
+      { name: "reprises-pop", about: "On travaille des reprises, guitaristes bienvenus", count: 2 }] },
+    { host: "198.51.100.24", port: 4810, name: "", about: "", musicians: 0, rooms: [] } ] };
   if (path === "/api/knock") { demo.knock = body && body.cancel ? null : { state: "waiting", code: "0453" }; return { ok: true }; }
   if (path === "/api/admit") { demo.admitted = true; return { ok: true }; }
   if (path === "/api/peer") { Object.assign(demo.peers.find((p) => p.id === body.id), body); return { ok: true }; }
@@ -1047,7 +1135,7 @@ function demoApi(path, body) {
     chat: demo.chat, server: "tutti.exemple.fr",
     track: demo.track ? { ...demo.track, peak: 0.1 + beat(4, 1) * 0.4 } : null,
     joined: true, platform: params.get("platform") || "desktop", connected: true, room: "local", echo: false,
-    relay_public: "203.0.113.7", relay_lan: "192.168.1.199",
+    relay_public: "203.0.113.7", relay_lan: "192.168.1.199", relay_listed: true, room_master: true, room_listed: !!(demo.room && demo.room.public), room_about: demo.room ? demo.room.about : "",
     secure: params.get("demo") === "knock", owner: true, key: "q83vEjRWeJCrze8SNFZ4kA", door: "~d8a9af6a3b031aa0",
     knocks: params.get("demo") === "knock" && !demo.admitted ? [{ id: 9, name: "Léa", code: "0453" }] : [],
     host: "ASIO", rtt_ms: 11.8 + Math.sin(demo.t) * 0.6, in_ms: 1.3, out_ms: 1.3, frame_ms: 5, codec: "auto", kbps: 112,

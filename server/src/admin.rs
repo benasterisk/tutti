@@ -129,6 +129,14 @@ fn serve(mut s: TcpStream, state: &Mutex<State>, password: &str) -> std::io::Res
             println!("admin: closed room '{room}'");
             respond(&mut s, "200 OK", "application/json", "", "{}")
         }
+        ("POST", "/api/listing") => {
+            // The keeper declares the relay public or private, with a name and a few words.
+            let mut st = state.lock().unwrap();
+            let public = param("public").as_deref() == Some("1");
+            st.listing.set(public, &param("name").unwrap_or_default(), &param("about").unwrap_or_default());
+            println!("admin: relay declared {}", if public { "public" } else { "private" });
+            respond(&mut s, "200 OK", "application/json", "", "{}")
+        }
         ("POST", "/api/unblock") => {
             let mut st = state.lock().unwrap();
             if let Some(ip) = param("ip").and_then(|i| i.parse::<IpAddr>().ok()) {
@@ -189,6 +197,19 @@ fn snapshot(st: &State) -> String {
         st.banned.iter().map(|(ip, u)| format!("{{\"ip\":{},\"left\":{}}}", json(&ip.to_string()), left(u))).collect();
     let closed: Vec<String> =
         st.closed_rooms.iter().map(|(r, u)| format!("{{\"room\":{},\"left\":{}}}", json(r), left(u))).collect();
+    let listing = format!(
+        "{{\"public\":{},\"name\":{},\"about\":{},\"status\":{}}}",
+        st.listing.public,
+        json(&st.listing.name),
+        json(&st.listing.about),
+        json(st.listing.status)
+    );
+    let rooms: Vec<String> = st
+        .rooms
+        .iter()
+        .filter(|(_, r)| r.public)
+        .map(|(name, r)| format!("{{\"room\":{},\"about\":{}}}", json(name), json(&r.about)))
+        .collect();
     let net = &st.net;
     let address = net.local.or_else(crate::net::local_ip).map(|ip| ip.to_string());
     let (upnp, detail) = match &net.upnp {
@@ -209,7 +230,9 @@ fn snapshot(st: &State) -> String {
         net.shared
     );
     format!(
-        "{{\"net\":{},\"addresses\":[{}],\"port\":{},\"version\":{},\"uptime\":{},\"relayed\":{},\"peers\":[{}],\"banned\":[{}],\"closed\":[{}]}}",
+        "{{\"listing\":{},\"rooms\":[{}],\"net\":{},\"addresses\":[{}],\"port\":{},\"version\":{},\"uptime\":{},\"relayed\":{},\"peers\":[{}],\"banned\":[{}],\"closed\":[{}]}}",
+        listing,
+        rooms.join(","),
         net_json,
         address.map(|a| json(&a)).unwrap_or_default(),
         st.port,
@@ -222,7 +245,7 @@ fn snapshot(st: &State) -> String {
     )
 }
 
-fn json(s: &str) -> String {
+pub fn json(s: &str) -> String {
     let mut out = String::with_capacity(s.len() + 2);
     out.push('"');
     for c in s.chars() {

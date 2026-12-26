@@ -63,5 +63,18 @@
   "kick_q": "Espellere {0} per 10 minuti? Tutti gli ingressi provenienti dallo stesso indirizzo verranno interrotti.",
   "close_q": "Chiudere questa stanza per 10 minuti?",
   "err_missing": "Impossibile avviare il relay: tutti-server non è stato trovato accanto a questo programma ({0}).",
-  "err_busy": "Impossibile avviare il relay: su questo computer è già in funzione un altro relay Tutti, oppure la porta 4800 è occupata."
+  "err_busy": "Impossibile avviare il relay: su questo computer è già in funzione un altro relay Tutti, oppure la porta 4800 è occupata.",
+  "dir_h": "Elenco pubblico",
+  "dir_switch": "Relay pubblico",
+  "dir_switch_small": "compare nell'applicazione di tutti i musicisti, con il suo indirizzo Internet",
+  "dir_name": "Nome del relay",
+  "dir_about": "Presentazione: stile, chi è benvenuto",
+  "dir_save": "Salva",
+  "dir_private": "Relay privato: non compare da nessuna parte e nessuna delle sue stanze può essere pubblica.",
+  "dir_pending": "Iscrizione in corso…",
+  "dir_listed": "Iscritto nell'elenco: tutti i musicisti lo vedono. Il capostanza di ogni stanza sceglie se renderla pubblica.",
+  "dir_unreachable": "Rifiutato dall'elenco: questo relay non è raggiungibile da Internet. Apri prima le porte, vedi sopra.",
+  "dir_refused": "L'elenco non ha accettato questo relay.",
+  "dir_offline": "Elenco non raggiungibile per ora; nuovo tentativo ogni minuto.",
+  "tag_public": "pubblico"
 }

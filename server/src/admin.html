@@ -28,6 +28,19 @@
   #lang { font: 500 14px var(--f-label); color: var(--txt); background: #17130f; border: 1px solid #3a3027; border-radius: 6px; padding: 5px 8px; max-width: 170px; }
   html.no-track * { letter-spacing: 0 !important; }
   code { direction: ltr; unicode-bidi: isolate; }
+  .switch { display: flex; align-items: center; gap: 12px; cursor: pointer; margin: 4px 0 12px; }
+  .switch input { position: absolute; opacity: 0; pointer-events: none; }
+  .switch i { flex: none; width: 40px; height: 22px; border-radius: 99px; background: #0c0a08; border: 1px solid var(--line); position: relative; transition: background .15s; }
+  .switch i::after { content: ""; position: absolute; top: 2px; inset-inline-start: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--dim); transition: transform .15s, background .15s; }
+  .switch input:checked + i { border-color: #1f6a64; }
+  .switch input:checked + i::after { transform: translateX(18px); background: var(--teal); box-shadow: 0 0 10px var(--teal); }
+  html[dir=rtl] .switch input:checked + i::after { transform: translateX(-18px); }
+  .switch input:focus-visible + i { outline: 2px solid var(--amber); outline-offset: 2px; }
+  .switch small { color: var(--dim); font-weight: 500; }
+  #listing input:not([type]) { width: 100%; box-sizing: border-box; font: 500 16px var(--f-label); color: var(--txt); background: #0c0a08; border: 1px solid var(--line); border-radius: 6px; padding: 9px 10px; }
+  #listing .state { margin-top: 12px; flex-wrap: wrap; }
+  #listing .state b { font-weight: 500; flex: 1 1 240px; text-transform: none; letter-spacing: 0; font-size: 15px; color: var(--txt); }
+  .roomhead p { margin: 2px 0 0; color: var(--dim); font-size: 14px; flex-basis: 100%; }
   .led { width: 9px; height: 9px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 10px var(--teal); }
   .led.off { background: var(--red); box-shadow: 0 0 10px var(--red); }
 
@@ -65,7 +78,7 @@
   .stat b { display: block; font: 400 24px var(--f-mono); }
   .stat span { font: 600 11px var(--f-label); letter-spacing: .22em; text-transform: uppercase; color: var(--amber-dim); text-shadow: none; }
 
-  .roomhead { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .roomhead { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
   .roomhead h2 { margin: 0; flex: 1; color: var(--txt); letter-spacing: .2em; }
   .roomhead h2 small { color: var(--amber); letter-spacing: .14em; font-size: 11px; margin-inline-start: 8px; }
   .unit {
@@ -126,6 +139,16 @@
     <div class="state"><i class="led" id="net-led"></i><b id="net-title"></b></div>
     <p class="hint" id="net-text"></p>
     <ol class="steps" id="net-steps" hidden></ol>
+  </section>
+
+  <section class="module" id="listing">
+    <h2 data-t="dir_h"></h2>
+    <label class="switch"><input type="checkbox" id="dir-public"><i></i><span><b data-t="dir_switch"></b> <small data-t="dir_switch_small"></small></span></label>
+    <div class="pair">
+      <div><div class="cap" data-t="dir_name"></div><input id="dir-name" maxlength="40" autocomplete="off"></div>
+      <div><div class="cap" data-t="dir_about"></div><input id="dir-about" maxlength="120" autocomplete="off"></div>
+    </div>
+    <div class="state"><i class="led" id="dir-led"></i><b id="dir-status"></b><button class="calm" id="dir-save" data-t="dir_save" hidden></button></div>
   </section>
 
   <section class="stats" id="stats"></section>
@@ -230,6 +253,29 @@ function renderNet(d) {
   if (steps !== stepsShown) { stepsShown = steps; $("net-steps").innerHTML = steps; }
   $("net-steps").hidden = !steps;
 }
+// The public directory: the keeper's choice, and what the directory answered.
+let listingShown = null;
+function renderListing(l) {
+  const sig = JSON.stringify([l.public, l.name, l.about]);
+  // The fields follow the relay, except while the keeper is changing them.
+  if (sig !== listingShown && $("dir-save").hidden) {
+    listingShown = sig;
+    $("dir-public").checked = !!l.public;
+    $("dir-name").value = l.name || "";
+    $("dir-about").value = l.about || "";
+  }
+  const status = l.public ? (l.status || "pending") : "private";
+  $("dir-led").className = status === "listed" ? "led" : status === "pending" || status === "offline" ? "led wait" : "led off";
+  setText("dir-status", t("dir_" + status));
+}
+["dir-public", "dir-name", "dir-about"].forEach((id) => { $(id).addEventListener("input", () => { $("dir-save").hidden = false; }); });
+$("dir-save").onclick = async () => {
+  await call("/api/listing?" + new URLSearchParams({ public: $("dir-public").checked ? "1" : "0", name: $("dir-name").value, about: $("dir-about").value }), { method: "POST", headers: { "X-Tutti": "1" } });
+  $("dir-save").hidden = true;
+  listingShown = null;
+  refresh();
+};
+
 // Inside the relay's own window the password is given by the program; in a browser, by the browser.
 const call = (path, opts = {}) => fetch(path, { cache: "no-store", ...opts, headers: { ...(opts.headers || {}), ...(window.TUTTI_AUTH ? { Authorization: window.TUTTI_AUTH } : {}) } });
 
@@ -249,6 +295,8 @@ function render(d) {
   const tag = (key, cls) => `<span class="tag${cls || ""}">${th(key)}</span>`;
 
   renderNet(d);
+  renderListing(d.listing || {});
+  const listed = Object.fromEntries((d.rooms || []).map((r) => [r.room, r.about]));
 
   $("stats").innerHTML = [
     [names.length, th("stat_rooms")],
@@ -277,7 +325,7 @@ function render(d) {
       </div>`;
     }).join("");
     return `<section class="module">
-      <div class="roomhead"><h2>${locked ? th("protected_room") : esc(room)}${locked ? `<small>${esc(room.slice(1, 9))}</small>` : ""}</h2><button data-close="${esc(room)}">${th("close_room")}</button></div>
+      <div class="roomhead"><h2>${locked ? th("protected_room") : esc(room)}${locked ? `<small>${esc(room.slice(1, 9))}</small>` : ""}</h2>${room in listed ? tag("tag_public", " lock") : ""}<button data-close="${esc(room)}">${th("close_room")}</button>${listed[room] ? `<p>${esc(listed[room])}</p>` : ""}</div>
       ${rows}
     </section>`;
   }).join("") : `<section class="module"><h2>${th("rooms")}</h2><div class="empty">${th("empty")}</div></section>`;

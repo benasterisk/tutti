@@ -42,7 +42,9 @@ for name in (os.path.join("server", "src", "admin.html"), os.path.join("app", "s
     used |= set(re.findall(r'\bth?\("([a-z0-9_]+)"', text)) | set(re.findall(r'data-t="([a-z0-9_]+)"', text)) | set(re.findall(r'message\("([a-z0-9_]+)"', text))
     used |= set(re.findall(r'\btag\("([a-z0-9_]+)"', text))
 used |= {"running", "stopped"}   # chosen by a condition in showStatus()
+used |= {"dir_private", "dir_pending", "dir_listed", "dir_unreachable", "dir_refused", "dir_offline"}   # t("dir_" + status)
 used |= {"ins_voice", "ins_guitar", "ins_bass", "ins_drums", "ins_keys", "ins_other", "track"}   # the INSTRUMENT table of admin.html; same words as ui/i18n
+used.discard("dir_")
 unknown = sorted(used - set(ref))
 if unknown:
     sys.exit("keys used but not in the dictionaries: " + ", ".join(unknown))

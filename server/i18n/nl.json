@@ -63,5 +63,18 @@
   "kick_q": "{0} voor 10 minuten verwijderen? Alle ingangen van hetzelfde adres worden verbroken.",
   "close_q": "Deze ruimte 10 minuten sluiten?",
   "err_missing": "De relay kon niet starten: tutti-server is niet gevonden naast dit programma ({0}).",
-  "err_busy": "De relay kon niet starten: er draait al een andere Tutti-relay op deze computer, of poort 4800 is bezet."
+  "err_busy": "De relay kon niet starten: er draait al een andere Tutti-relay op deze computer, of poort 4800 is bezet.",
+  "dir_h": "Openbaar overzicht",
+  "dir_switch": "Openbare relay",
+  "dir_switch_small": "hij verschijnt in de app van alle muzikanten, met zijn internetadres",
+  "dir_name": "Naam van de relay",
+  "dir_about": "Voorstelling: stijl, wie welkom is",
+  "dir_save": "Opslaan",
+  "dir_private": "Privérelay: hij verschijnt nergens en geen van zijn ruimtes kan openbaar zijn.",
+  "dir_pending": "Bezig met aanmelden…",
+  "dir_listed": "Opgenomen in het overzicht: alle muzikanten zien hem. De gastheer van elke ruimte kiest of die openbaar is.",
+  "dir_unreachable": "Geweigerd door het overzicht: deze relay is niet bereikbaar via internet. Open eerst de poorten, zie hierboven.",
+  "dir_refused": "Het overzicht heeft deze relay niet geaccepteerd.",
+  "dir_offline": "Overzicht voorlopig onbereikbaar; elke minuut een nieuwe poging.",
+  "tag_public": "openbaar"
 }

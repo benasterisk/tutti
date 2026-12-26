@@ -94,6 +94,7 @@ fn main() {
                 codec: tutti_core::Codec::parse(&opt(&args, "--codec").unwrap_or_default()),
                 key: opt(&args, "--key"),
                 owner: flag(&args, "--owner"),
+                room_wish: opt(&args, "--public").map(|about| (true, about)),
             };
             let engine = match Engine::start(cfg) {
                 Ok(e) => e,
@@ -140,7 +141,7 @@ fn main() {
         _ => {
             println!("tutti-cli devices");
             println!("tutti-cli ui [--platform android]   (affiche l'adresse de la console)");
-            println!("tutti-cli run --server HOTE[:PORT] --room SALON --name NOM [--echo] [--secs N] [--gain G] [--host H] [--buffer N] [--channels 0:Basse,1:Guitare] [--codec auto|opus|pcm] [--key CLÉ [--owner [--accept-all|--refuse-all]]]");
+            println!("tutti-cli run --server HOTE[:PORT] --room SALON --name NOM [--echo] [--secs N] [--gain G] [--host H] [--buffer N] [--channels 0:Basse,1:Guitare] [--codec auto|opus|pcm] [--key CLÉ [--owner [--accept-all|--refuse-all]]] [--public COMMENTAIRE]");
             println!("tutti-cli newkey   |   tutti-cli knock --server HOTE --door ~PORTE --name NOM [--secs N]");
             println!("tutti-cli bot --server HOTE[:PORT] --room SALON --name NOM [--echo] [--secs N] [--frame 64|128] [--instrument 0-6] [--file MORCEAU] [--codec opus] [--kbps N] [--drop P] [--report P]");
         }

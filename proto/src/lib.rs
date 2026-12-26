@@ -16,6 +16,9 @@
 //!            (loss, optional: what this client failed to receive lately, in half percents)
 //!   BYE    : token u32
 //!   CHAT   : token u32 | msg u16 | text (UTF-8, at most MAX_CHAT bytes)
+//!   ROOMINFO: token u32 | flags u8 | comment (UTF-8, at most MAX_COMMENT bytes)
+//!            (from the room's master, on a public relay: ROOM_PUBLIC lists the room in
+//!             the public directory, with this comment)
 //! server -> client
 //!   WELCOME: id u8 | token u32
 //!   RELAY  : id u8 | ts u32 | pcm i16...
@@ -24,6 +27,9 @@
 //!   SIGNALED: from u8 | data
 //!   INFO   : text "public lan" (how to reach this relay: from the Internet and from its
 //!            own network; "-" for what it does not know). Used to write invitations.
+//!   ROOMSTATE: flags u8 | master u8 | comment
+//!            (flags: RELAY_PUBLIC, ROOM_PUBLIC; master: the id of the musician who has been
+//!             in the room the longest, the only one who may send ROOMINFO)
 //!   PONG   : t u64 | worst u8
 //!            (worst: the highest loss reported by the others in the room)
 //!   SAID   : id u8 | msg u16 | text   (a CHAT relayed to the whole room, sender included)
@@ -60,6 +66,74 @@ pub const SIGNAL: u8 = 18;
 pub const SIGNALED: u8 = 19;
 pub const MAX_SIGNAL: usize = 200;
 pub const INFO: u8 = 20;
+/// The public directory checks that a relay is reached from the Internet:
+///   PROBE  anyone -> relay: nonce [8]
+///   PROBED relay -> sender: nonce [8]   (only from a relay declared public)
+pub const PROBE: u8 = 21;
+pub const PROBED: u8 = 22;
+pub const ROOMINFO: u8 = 23;
+pub const ROOMSTATE: u8 = 24;
+pub const MAX_COMMENT: usize = 160;
+/// ROOMINFO and ROOMSTATE flag: the room is listed in the public directory.
+pub const ROOM_PUBLIC: u8 = 1;
+/// ROOMSTATE flag: the relay is declared public, so its rooms may be.
+pub const RELAY_PUBLIC: u8 = 2;
+/// Where the public directory is, unless TUTTI_DIRECTORY says otherwise.
+pub const DIRECTORY: &str = "tutti.openmindlab.fr:80/annuaire";
+
+/// A text shown to strangers: no control characters, no more than `max` bytes.
+pub fn tidy(text: &str, max: usize) -> String {
+    let mut out = String::new();
+    for c in text.trim().chars().map(|c| if c.is_control() { ' ' } else { c }) {
+        if out.len() + c.len_utf8() > max {
+            break;
+        }
+        out.push(c);
+    }
+    out.trim().to_string()
+}
+
+/// The little HTTP that the directory needs, over plain TCP.
+pub mod http {
+    use std::io::{Read, Write};
+    use std::net::{TcpStream, ToSocketAddrs};
+    use std::time::Duration;
+
+    /// (host, port, path prefix) of the public directory.
+    pub fn directory() -> (String, u16, String) {
+        let text = std::env::var("TUTTI_DIRECTORY").ok().filter(|t| !t.trim().is_empty()).unwrap_or_else(|| super::DIRECTORY.to_string());
+        let text = text.trim().trim_start_matches("http://");
+        let (hostport, prefix) = match text.split_once('/') {
+            Some((h, p)) => (h, format!("/{}", p.trim_end_matches('/'))),
+            None => (text, String::new()),
+        };
+        let (host, port) = match hostport.rsplit_once(':') {
+            Some((h, p)) => (h.to_string(), p.parse().unwrap_or(80)),
+            None => (hostport.to_string(), 80),
+        };
+        (host, port, if prefix == "/" { String::new() } else { prefix })
+    }
+
+    /// One request; returns the status and the body.
+    pub fn request(host: &str, port: u16, method: &str, path: &str, body: &str) -> Option<(u16, String)> {
+        let addr = (host, port).to_socket_addrs().ok()?.find(|a| a.is_ipv4())?;
+        let mut s = TcpStream::connect_timeout(&addr, Duration::from_secs(5)).ok()?;
+        s.set_read_timeout(Some(Duration::from_secs(6))).ok()?;
+        s.set_write_timeout(Some(Duration::from_secs(6))).ok()?;
+        write!(
+            s,
+            "{method} {path} HTTP/1.0\r\nHost: {host}\r\nUser-Agent: tutti\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+            body.len()
+        )
+        .ok()?;
+        let mut answer = Vec::new();
+        let _ = s.take(512 * 1024).read_to_end(&mut answer);
+        let answer = String::from_utf8_lossy(&answer).into_owned();
+        let (head, body) = answer.split_once("\r\n\r\n")?;
+        let status = head.split(' ').nth(1)?.parse().ok()?;
+        Some((status, body.to_string()))
+    }
+}
 /// Rooms whose name starts with this are protected: the first to enter sets the gate.
 pub const PROTECTED: char = '~';
 /// In a ROSTER entry, added to the instrument of someone who is knocking.

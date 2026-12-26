@@ -195,3 +195,31 @@ Sound: ALSA (and therefore PipeWire or PulseAudio through their ALSA layer), or 
 Building: `sh linux/docker-build.sh` on a machine with Docker (Ubuntu 22.04 environment described by
 `linux/Dockerfile`), or `sh linux/build.sh` directly on a Linux that has the development packages listed at the top
 of the script. The windows attach to the GTK container, which is necessary under Wayland.
+
+## Public directory (0.7)
+
+A relay and a room are private until someone decides otherwise.
+
+- **Public relay**: in the relay's window, "Public directory" lists it where every application sees it,
+  with a name and a few words. With Docker: `TUTTI_PUBLIC=1`, `TUTTI_NAME`, `TUTTI_ABOUT`, or the
+  administration page (the setting is kept in `TUTTI_SETTINGS`). A private relay shows nowhere and
+  none of its rooms can be public.
+- **Public room**: on a public relay, the room's master (the musician who has been there longest)
+  declares it public with a comment (style, who may come in), with the console's "Private room" button.
+  A protected room always stays private.
+- **For the musician**: "Public rooms" on the entry screen lists the relays and their rooms; one click to enter.
+
+The directory is the relay's own program in another role (`TUTTI_DIRECTORY_LISTEN=0.0.0.0:4890`,
+`server/src/directory.rs`). A public relay announces itself once a minute over plain HTTP
+(`POST /announce`: name, description, port, number of musicians, public rooms); the directory lists it
+under the address the announce came from, and only after reaching it with a `PROBE` datagram.
+It keeps nothing on disk and forgets a relay silent for 150 s. Applications read `GET /list`.
+Default address: `tutti.openmindlab.fr:80/annuaire`; `TUTTI_DIRECTORY=host:port/path` names another one
+(relay and application), `TUTTI_DIRECTORY_LAN=1` makes a directory for a single network.
+Messages added to the protocol: `PROBE`/`PROBED`, `ROOMINFO`, `ROOMSTATE` (see `proto/src/lib.rs`).
+
+Limitations: no moderation of names and comments other than a list of refused addresses
+(`TUTTI_DIRECTORY_BLOCK`); announces travel in clear; a public room is not encrypted.
+
+The relay's window is in 20 languages: dictionaries in `server/i18n/<code>.json`, then
+`python tools/relay_i18n.py`.

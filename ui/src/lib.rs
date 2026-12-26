@@ -373,6 +373,26 @@ fn serve(mut s: TcpStream, hub: &Hub) -> std::io::Result<()> {
             }
             json!({"ok": true})
         }
+        ("GET", "/api/directory") => {
+            // The public relays and rooms, read from the directory by this program:
+            // the page itself talks to nobody but this program.
+            let (host, port, prefix) = proto::http::directory();
+            match proto::http::request(&host, port, "GET", &format!("{prefix}/list"), "") {
+                Some((200, body)) => serde_json::from_str::<Value>(&body)
+                    .ok()
+                    .filter(|v| v["relays"].is_array())
+                    .map(|v| json!({"ok": true, "relays": v["relays"]}))
+                    .unwrap_or_else(|| json!({"ok": false})),
+                _ => json!({"ok": false}),
+            }
+        }
+        ("POST", "/api/room") => {
+            // The room's master lists it in the public directory, or takes it out.
+            if let Some(live) = hub.live.lock().unwrap().as_ref() {
+                live.shared.set_room(input["public"].as_bool().unwrap_or(false), input["about"].as_str().unwrap_or(""));
+            }
+            json!({"ok": true})
+        }
         ("POST", "/api/say") => {
             if let (Some(live), Some(text)) = (hub.live.lock().unwrap().as_ref(), input["text"].as_str()) {
                 live.shared.say(text);
@@ -444,6 +464,7 @@ fn config_from(v: &Value) -> Config {
         codec: tutti_core::Codec::parse(v["codec"].as_str().unwrap_or("auto")),
         key: optional("key"),
         owner: v["owner"].as_bool().unwrap_or(false),
+        room_wish: v["room_public"].as_bool().map(|public| (public, v["room_about"].as_str().unwrap_or("").to_string())),
     }
 }
 
@@ -498,6 +519,7 @@ fn state(hub: &Hub) -> Value {
     };
     let (tx_frame, tx_bitrate) = s.tx_params();
     let (relay_public, relay_lan) = s.relay_addrs();
+    let (relay_listed, room_listed, room_master, room_about) = s.room_state();
     let lines = s.chat_lines();
     let chat: Vec<Value> = lines
         .iter()
@@ -516,6 +538,10 @@ fn state(hub: &Hub) -> Value {
         "door": s.wire_room(),
         "relay_public": relay_public,
         "relay_lan": relay_lan,
+        "relay_listed": relay_listed,
+        "room_listed": room_listed,
+        "room_master": room_master,
+        "room_about": room_about,
         "key": live.config.key,
         "knocks": s.knock_list().iter().map(|k| json!({"id": k.id, "name": k.name, "code": k.code})).collect::<Vec<_>>(),
         "video_window": hub.video_seen.lock().unwrap().map(|t| t.elapsed() < Duration::from_millis(1500)).unwrap_or(false),

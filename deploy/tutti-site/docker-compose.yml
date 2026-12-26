@@ -4,6 +4,7 @@
 #
 #   Isso           visitor reviews, moderated            https://isso-comments.de
 #   post-to-email  contact form -> e-mail                https://github.com/matthiasmullie/post-to-email
+#   annuaire       public directory of relays and rooms  (tutti-server, see server/src/directory.rs)
 #
 # The visit counter is the Umami of the StemTube website stack (one dashboard for both
 # sites, http://192.168.1.253:8091): Tutti is a second "website" in it.
@@ -55,6 +56,30 @@ services:
       - no-new-privileges:true
     pids_limit: 200
     mem_limit: 256m
+    dns: [1.1.1.1, 9.9.9.9]
+    networks: [edge, out]
+
+  annuaire:
+    # The public directory of relays and rooms: the relay's own program in another role
+    # (image built in /mnt/user/appdata/tutti). It keeps nothing on disk. Relays announce
+    # themselves over plain HTTP, applications read the list; it checks each relay with
+    # one UDP datagram before listing it. Addresses to shut out: one per line in
+    # annuaire/bloques.txt.
+    image: tutti-server:latest
+    container_name: tutti-annuaire
+    restart: always
+    environment:
+      TUTTI_DIRECTORY_LISTEN: "0.0.0.0:4890"
+      TUTTI_DIRECTORY_PROXY: "1"
+      TUTTI_DIRECTORY_BLOCK: /data/bloques.txt
+    volumes:
+      - /mnt/disk2/appdata/tutti-site/annuaire:/data:ro
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    pids_limit: 300
+    mem_limit: 128m
     dns: [1.1.1.1, 9.9.9.9]
     networks: [edge, out]
 

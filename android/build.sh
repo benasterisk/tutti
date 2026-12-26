@@ -38,7 +38,7 @@ echo "== resources and code"
 VERSION=$(grep -m1 '^version' "$ROOT/Cargo.toml" | sed 's/.*"\(.*\)".*/\1/')
 "$BT/aapt2.exe" compile --dir "$ROOT/android/res" -o "$OUT/res.zip"
 "$BT/aapt2.exe" link -o "$OUT/base.apk" -I "$JAR" --manifest "$ROOT/android/AndroidManifest.xml" \
-  --min-sdk-version $API --target-sdk-version 34 --version-code "${TUTTI_VERSION_CODE:-7}" --version-name "$VERSION" --java "$OUT/gen" "$OUT/res.zip"
+  --min-sdk-version $API --target-sdk-version 34 --version-code "${TUTTI_VERSION_CODE:-8}" --version-name "$VERSION" --java "$OUT/gen" "$OUT/res.zip"
 "$JAVA_HOME/bin/javac" -source 11 -target 11 -Xlint:-options -classpath "$JAR" -d "$OUT/classes" "$ROOT"/android/java/fr/openmindlab/tutti/*.java $(find "$OUT/gen" -name "*.java")
 (cd "$OUT" && "$BT/d8.bat" --lib "$JAR" --min-api $API --output . $(find classes -name '*.class'))
 

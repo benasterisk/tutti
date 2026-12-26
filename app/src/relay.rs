@@ -75,6 +75,8 @@ fn start_server(password: &str, admin_port: u16) -> std::io::Result<Child> {
     cmd.env("TUTTI_PORT", std::env::var("TUTTI_PORT").unwrap_or_else(|_| "4800".into()))
         .env("TUTTI_ADMIN_PASSWORD", password)
         .env("TUTTI_ADMIN_BIND", "127.0.0.1")
+        // Where the relay keeps what its keeper decides (public or private, its name).
+        .env("TUTTI_SETTINGS", settings_dir().join("relais-reglages.txt"))
         .env("TUTTI_ADMIN_PORT", admin_port.to_string());
     #[cfg(windows)]
     {

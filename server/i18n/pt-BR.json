@@ -63,5 +63,18 @@
   "kick_q": "Expulsar {0} por 10 minutos? Todas as entradas vindas do mesmo endereço serão cortadas.",
   "close_q": "Fechar esta sala por 10 minutos?",
   "err_missing": "O relay não pôde iniciar: o tutti-server não foi encontrado ao lado deste programa ({0}).",
-  "err_busy": "O relay não pôde iniciar: outro relay do Tutti já está rodando neste computador, ou a porta 4800 está ocupada."
+  "err_busy": "O relay não pôde iniciar: outro relay do Tutti já está rodando neste computador, ou a porta 4800 está ocupada.",
+  "dir_h": "Diretório público",
+  "dir_switch": "Relay público",
+  "dir_switch_small": "ele aparece no aplicativo de todos os músicos, com o endereço de Internet",
+  "dir_name": "Nome do relay",
+  "dir_about": "Apresentação: estilo, quem é bem-vindo",
+  "dir_save": "Salvar",
+  "dir_private": "Relay privado: não aparece em lugar nenhum, e nenhuma de suas salas pode ser pública.",
+  "dir_pending": "Inscrevendo…",
+  "dir_listed": "Inscrito no diretório: todos os músicos o veem. O anfitrião de cada sala escolhe se a sala é pública.",
+  "dir_unreachable": "Recusado pelo diretório: este relay não pode ser acessado pela Internet. Abra primeiro as portas, veja acima.",
+  "dir_refused": "O diretório não aceitou este relay.",
+  "dir_offline": "Diretório inacessível por enquanto; nova tentativa a cada minuto.",
+  "tag_public": "público"
 }

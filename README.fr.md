@@ -195,3 +195,31 @@ Son : ALSA (et donc PipeWire ou PulseAudio par leur couche ALSA), ou JACK si un 
 Construction : `sh linux/docker-build.sh` sur une machine avec Docker (environnement Ubuntu 22.04 décrit par
 `linux/Dockerfile`), ou `sh linux/build.sh` directement sur un Linux qui a les paquets de développement cités en tête
 du script. Les fenêtres s'attachent au conteneur GTK, ce qui est nécessaire sous Wayland.
+
+## Annuaire public (0.7)
+
+Un relais et un salon sont privés tant que personne n'en décide autrement.
+
+- **Relais public** : dans la fenêtre du relais, « Annuaire public » l'inscrit dans la liste que voient
+  toutes les applications, avec un nom et une présentation. Sous Docker : `TUTTI_PUBLIC=1`,
+  `TUTTI_NAME`, `TUTTI_ABOUT`, ou la page d'administration (réglage gardé dans `TUTTI_SETTINGS`).
+  Un relais privé n'apparaît nulle part et aucun de ses salons ne peut être public.
+- **Salon public** : sur un relais public, le maître du salon (le plus ancien présent) le déclare public
+  avec un commentaire (style, qui peut entrer), par le bouton « Salon privé » de la console.
+  Un salon protégé reste toujours privé.
+- **Côté musicien** : « Salons publics » sur l'écran d'entrée liste les relais et leurs salons ; on entre d'un clic.
+
+L'annuaire est le même programme que le relais dans un autre rôle (`TUTTI_DIRECTORY_LISTEN=0.0.0.0:4890`,
+`server/src/directory.rs`). Un relais public s'y annonce chaque minute en HTTP simple
+(`POST /announce` : nom, présentation, port, nombre de musiciens, salons publics) ; l'annuaire le liste
+sous l'adresse d'où vient l'annonce, et seulement après l'avoir joint par un datagramme `PROBE`.
+Il ne garde rien sur disque et oublie un relais muet depuis 150 s. Les applications lisent `GET /list`.
+Adresse par défaut : `tutti.openmindlab.fr:80/annuaire` ; `TUTTI_DIRECTORY=hôte:port/chemin` en désigne
+un autre (relais et application), `TUTTI_DIRECTORY_LAN=1` fait un annuaire pour un seul réseau.
+Messages ajoutés au protocole : `PROBE`/`PROBED`, `ROOMINFO`, `ROOMSTATE` (voir `proto/src/lib.rs`).
+
+Limites : pas de modération des noms et commentaires autre qu'une liste d'adresses refusées
+(`TUTTI_DIRECTORY_BLOCK`) ; les annonces passent en clair ; un salon public n'est pas chiffré.
+
+La fenêtre du relais est en 20 langues : dictionnaires `server/i18n/<code>.json`, puis
+`python tools/relay_i18n.py`.

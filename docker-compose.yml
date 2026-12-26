@@ -10,5 +10,9 @@ services:
       # Administration page: local network only. TUTTI_ADMIN_PASSWORD is in .env.
       TUTTI_ADMIN_BIND: "${TUTTI_ADMIN_BIND:-127.0.0.1}"
       TUTTI_ADMIN_PORT: "4880"
+      # What the keeper decides in the administration page (public or private relay, its name).
+      TUTTI_SETTINGS: /data/relais-reglages.txt
+    volumes:
+      - ./data:/data
     env_file: .env
     restart: unless-stopped

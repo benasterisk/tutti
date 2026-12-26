@@ -63,5 +63,18 @@
   "kick_q": "Kick {0} out for 10 minutes? Every input coming from the same address will be cut.",
   "close_q": "Close this room for 10 minutes?",
   "err_missing": "The relay could not start: tutti-server was not found next to this program ({0}).",
-  "err_busy": "The relay could not start: another Tutti relay is already running on this computer, or port 4800 is busy."
+  "err_busy": "The relay could not start: another Tutti relay is already running on this computer, or port 4800 is busy.",
+  "dir_h": "Public directory",
+  "dir_switch": "Public relay",
+  "dir_switch_small": "it shows in every musician's application, with its Internet address",
+  "dir_name": "Name of the relay",
+  "dir_about": "About: style, who is welcome",
+  "dir_save": "Save",
+  "dir_private": "Private relay: it shows nowhere, and none of its rooms can be public.",
+  "dir_pending": "Registering…",
+  "dir_listed": "Listed in the directory: every musician sees it. Each room's master chooses whether the room is public.",
+  "dir_unreachable": "Refused by the directory: this relay cannot be reached from the Internet. Open the ports first, see above.",
+  "dir_refused": "The directory did not accept this relay.",
+  "dir_offline": "Directory unreachable for now; trying again every minute.",
+  "tag_public": "public"
 }

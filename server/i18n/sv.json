@@ -63,5 +63,18 @@
   "kick_q": "Sparka ut {0} i 10 minuter? Alla ingångar från samma adress bryts.",
   "close_q": "Stänga det här rummet i 10 minuter?",
   "err_missing": "Reläet kunde inte starta: tutti-server hittades inte bredvid det här programmet ({0}).",
-  "err_busy": "Reläet kunde inte starta: ett annat Tutti-relä körs redan på den här datorn, eller så är port 4800 upptagen."
+  "err_busy": "Reläet kunde inte starta: ett annat Tutti-relä körs redan på den här datorn, eller så är port 4800 upptagen.",
+  "dir_h": "Offentlig katalog",
+  "dir_switch": "Offentligt relä",
+  "dir_switch_small": "det syns i alla musikers app, med sin internetadress",
+  "dir_name": "Reläets namn",
+  "dir_about": "Presentation: stil, vem som är välkommen",
+  "dir_save": "Spara",
+  "dir_private": "Privat relä: det syns ingenstans, och inget av dess rum kan vara offentligt.",
+  "dir_pending": "Registrerar…",
+  "dir_listed": "Med i katalogen: alla musiker ser det. Värden för varje rum väljer om rummet är offentligt.",
+  "dir_unreachable": "Nekat av katalogen: det här reläet kan inte nås från internet. Öppna portarna först, se ovan.",
+  "dir_refused": "Katalogen godkände inte det här reläet.",
+  "dir_offline": "Katalogen kan inte nås just nu; nytt försök varje minut.",
+  "tag_public": "offentligt"
 }

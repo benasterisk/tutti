@@ -88,8 +88,19 @@ tutti.openmindlab.fr {
 			reverse_proxy stemtube-site-umami:3000
 		}
 
-		# Everything else under those three names is closed.
-		@closed path /reviews /reviews/* /contact /contact/* /stats /stats/*
+		# --- Public directory of relays and rooms: the applications read its list here.
+		# (Relays announce themselves over plain HTTP, see the block at the end.)
+		@directory {
+			method GET
+			path /annuaire/list
+		}
+		handle @directory {
+			uri strip_prefix /annuaire
+			reverse_proxy tutti-annuaire:4890
+		}
+
+		# Everything else under those names is closed.
+		@closed path /reviews /reviews/* /contact /contact/* /stats /stats/* /annuaire /annuaire/*
 		respond @closed 404
 
 		# --- The pages themselves: reading only.
@@ -105,5 +116,33 @@ tutti.openmindlab.fr {
 	log {
 		output stdout
 		format json
+	}
+}
+
+# The public directory over plain HTTP: a relay has no TLS, and what it says is public
+# anyway. The directory lists a relay under the address its announce came from, and only
+# after reaching it there. Everything else goes to the secure site.
+http://tutti.openmindlab.fr {
+	@announce {
+		method POST
+		path /annuaire/announce /annuaire/leave
+	}
+	handle @announce {
+		request_body {
+			max_size 16KB
+		}
+		uri strip_prefix /annuaire
+		reverse_proxy tutti-annuaire:4890
+	}
+	@directory {
+		method GET
+		path /annuaire/list
+	}
+	handle @directory {
+		uri strip_prefix /annuaire
+		reverse_proxy tutti-annuaire:4890
+	}
+	handle {
+		redir https://{host}{uri} permanent
 	}
 }

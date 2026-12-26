@@ -63,5 +63,18 @@
   "kick_q": "Mời {0} ra trong 10 phút? Mọi đầu vào từ cùng địa chỉ sẽ bị ngắt.",
   "close_q": "Đóng phòng này trong 10 phút?",
   "err_missing": "Không khởi động được relay: không tìm thấy tutti-server bên cạnh chương trình này ({0}).",
-  "err_busy": "Không khởi động được relay: máy tính này đang chạy một relay Tutti khác, hoặc cổng 4800 đang bận."
+  "err_busy": "Không khởi động được relay: máy tính này đang chạy một relay Tutti khác, hoặc cổng 4800 đang bận.",
+  "dir_h": "Danh bạ công khai",
+  "dir_switch": "Relay công khai",
+  "dir_switch_small": "hiện trong ứng dụng của mọi nhạc công, kèm địa chỉ Internet",
+  "dir_name": "Tên relay",
+  "dir_about": "Giới thiệu: phong cách, ai được chào đón",
+  "dir_save": "Lưu",
+  "dir_private": "Relay riêng tư: không hiện ở đâu cả, và không phòng nào của nó có thể công khai.",
+  "dir_pending": "Đang đăng ký…",
+  "dir_listed": "Đã có trong danh bạ: mọi nhạc công đều thấy. Chủ mỗi phòng chọn phòng đó có công khai hay không.",
+  "dir_unreachable": "Danh bạ từ chối: không truy cập được relay này từ Internet. Hãy mở cổng trước, xem ở trên.",
+  "dir_refused": "Danh bạ không chấp nhận relay này.",
+  "dir_offline": "Tạm thời không truy cập được danh bạ; thử lại mỗi phút.",
+  "tag_public": "công khai"
 }

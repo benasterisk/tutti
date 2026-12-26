@@ -63,5 +63,18 @@
   "kick_q": "{0} 10 dakikalığına çıkarılsın mı? Aynı adresten gelen tüm girişler kesilecek.",
   "close_q": "Bu oda 10 dakikalığına kapatılsın mı?",
   "err_missing": "Aktarıcı başlatılamadı: tutti-server bu programın yanında bulunamadı ({0}).",
-  "err_busy": "Aktarıcı başlatılamadı: bu bilgisayarda zaten başka bir Tutti aktarıcısı çalışıyor veya 4800 numaralı port meşgul."
+  "err_busy": "Aktarıcı başlatılamadı: bu bilgisayarda zaten başka bir Tutti aktarıcısı çalışıyor veya 4800 numaralı port meşgul.",
+  "dir_h": "Herkese açık dizin",
+  "dir_switch": "Herkese açık aktarıcı",
+  "dir_switch_small": "İnternet adresiyle birlikte tüm müzisyenlerin uygulamasında görünür",
+  "dir_name": "Aktarıcının adı",
+  "dir_about": "Tanıtım: tarz, kimler gelebilir",
+  "dir_save": "Kaydet",
+  "dir_private": "Özel aktarıcı: hiçbir yerde görünmez ve odalarının hiçbiri herkese açık olamaz.",
+  "dir_pending": "Kaydediliyor…",
+  "dir_listed": "Dizine kayıtlı: tüm müzisyenler onu görür. Her odanın yöneticisi, odanın herkese açık olup olmayacağını seçer.",
+  "dir_unreachable": "Dizin reddetti: bu aktarıcıya İnternetten erişilemiyor. Önce portları aç, yukarıya bak.",
+  "dir_refused": "Dizin bu aktarıcıyı kabul etmedi.",
+  "dir_offline": "Dizine şimdilik ulaşılamıyor; her dakika yeniden deneniyor.",
+  "tag_public": "herkese açık"
 }

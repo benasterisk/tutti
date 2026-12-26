@@ -63,5 +63,18 @@
   "kick_q": "¿Expulsar a {0} durante 10 minutos? Se cortarán todas las entradas que vengan de la misma dirección.",
   "close_q": "¿Cerrar esta sala durante 10 minutos?",
   "err_missing": "El relé no ha podido arrancar: no se encuentra tutti-server junto a este programa ({0}).",
-  "err_busy": "El relé no ha podido arrancar: ya hay otro relé de Tutti en marcha en este ordenador, o el puerto 4800 está ocupado."
+  "err_busy": "El relé no ha podido arrancar: ya hay otro relé de Tutti en marcha en este ordenador, o el puerto 4800 está ocupado.",
+  "dir_h": "Directorio público",
+  "dir_switch": "Relé público",
+  "dir_switch_small": "aparece en la aplicación de todos los músicos, con su dirección de Internet",
+  "dir_name": "Nombre del relé",
+  "dir_about": "Presentación: estilo, quién es bienvenido",
+  "dir_save": "Guardar",
+  "dir_private": "Relé privado: no aparece en ninguna parte y ninguna de sus salas puede ser pública.",
+  "dir_pending": "Inscribiendo…",
+  "dir_listed": "Inscrito en el directorio: todos los músicos lo ven. El anfitrión de cada sala decide si su sala es pública.",
+  "dir_unreachable": "Rechazado por el directorio: no se puede acceder a este relé desde Internet. Abre primero los puertos (ver más arriba).",
+  "dir_refused": "El directorio no ha aceptado este relé.",
+  "dir_offline": "Directorio inaccesible por ahora; nuevo intento cada minuto.",
+  "tag_public": "público"
 }

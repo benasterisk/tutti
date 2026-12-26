@@ -63,5 +63,18 @@
   "kick_q": "Wyrzucić osobę „{0}” na 10 minut? Wszystkie wejścia z tego samego adresu zostaną odłączone.",
   "close_q": "Zamknąć ten pokój na 10 minut?",
   "err_missing": "Nie udało się uruchomić przekaźnika: nie znaleziono tutti-server obok tego programu ({0}).",
-  "err_busy": "Nie udało się uruchomić przekaźnika: na tym komputerze działa już inny przekaźnik Tutti albo port 4800 jest zajęty."
+  "err_busy": "Nie udało się uruchomić przekaźnika: na tym komputerze działa już inny przekaźnik Tutti albo port 4800 jest zajęty.",
+  "dir_h": "Katalog publiczny",
+  "dir_switch": "Publiczny przekaźnik",
+  "dir_switch_small": "pojawia się w aplikacji wszystkich muzyków wraz ze swoim adresem internetowym",
+  "dir_name": "Nazwa przekaźnika",
+  "dir_about": "Opis: styl, kto jest mile widziany",
+  "dir_save": "Zapisz",
+  "dir_private": "Prywatny przekaźnik: nigdzie się nie pojawia i żaden z jego pokoi nie może być publiczny.",
+  "dir_pending": "Trwa rejestracja…",
+  "dir_listed": "Wpisany do katalogu: widzą go wszyscy muzycy. Gospodarz każdego pokoju decyduje, czy pokój jest publiczny.",
+  "dir_unreachable": "Odrzucony przez katalog: ten przekaźnik jest niedostępny z Internetu. Najpierw otwórz porty, patrz wyżej.",
+  "dir_refused": "Katalog nie przyjął tego przekaźnika.",
+  "dir_offline": "Katalog jest na razie niedostępny; ponowna próba co minutę.",
+  "tag_public": "publiczny"
 }

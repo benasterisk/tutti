@@ -63,5 +63,18 @@
   "kick_q": "Keluarkan {0} selama 10 menit? Semua input dari alamat yang sama akan diputus.",
   "close_q": "Tutup ruang ini selama 10 menit?",
   "err_missing": "Relay tidak dapat dijalankan: tutti-server tidak ditemukan di samping program ini ({0}).",
-  "err_busy": "Relay tidak dapat dijalankan: relay Tutti lain sudah berjalan di komputer ini, atau port 4800 sedang dipakai."
+  "err_busy": "Relay tidak dapat dijalankan: relay Tutti lain sudah berjalan di komputer ini, atau port 4800 sedang dipakai.",
+  "dir_h": "Direktori publik",
+  "dir_switch": "Relay publik",
+  "dir_switch_small": "muncul di aplikasi semua pemusik, beserta alamat Internetnya",
+  "dir_name": "Nama relay",
+  "dir_about": "Tentang: gaya, siapa yang diterima",
+  "dir_save": "Simpan",
+  "dir_private": "Relay privat: tidak muncul di mana pun, dan tidak satu pun ruangnya bisa publik.",
+  "dir_pending": "Mendaftarkan…",
+  "dir_listed": "Terdaftar di direktori: semua pemusik melihatnya. Pemimpin tiap ruang memilih apakah ruangnya publik.",
+  "dir_unreachable": "Ditolak oleh direktori: relay ini tidak dapat dijangkau dari Internet. Buka port dulu, lihat di atas.",
+  "dir_refused": "Direktori tidak menerima relay ini.",
+  "dir_offline": "Direktori belum dapat dijangkau; mencoba lagi setiap menit.",
+  "tag_public": "publik"
 }

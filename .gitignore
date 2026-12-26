@@ -8,3 +8,4 @@ dist-mac/
 dist-linux/
 *.keystore
 relais-motdepasse.txt
+data/

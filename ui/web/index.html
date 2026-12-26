@@ -17,7 +17,7 @@
       <div class="brand big" aria-label="Tutti">TUT<span>TI</span></div>
       <p class="tagline"><span data-t="tagline1"></span><br><b data-t="tagline2"></b></p>
       <label class="lang"><span data-t="language"></span><select id="f-lang" translate="no"></select></label>
-      <p class="serial">0.6</p>
+      <p class="serial">0.7</p>
     </div>
 
     <form class="patch" id="form" autocomplete="off">
@@ -46,6 +46,8 @@
           <input id="f-server" placeholder="192.168.1.10" inputmode="url" required>
         </label>
       </div>
+
+      <button type="button" class="key wide" id="public-btn" data-t="public_rooms"></button>
 
       <label class="switch" id="secure-row"><input type="checkbox" id="f-secure"><i></i><span><span data-t="secure"></span> <small data-t="secure_small"></small></span></label>
 
@@ -107,6 +109,7 @@
     </div>
     <div class="tb-group">
       <button class="key" id="cam-btn" data-t="camera"></button>
+      <button class="key" id="room-btn" hidden></button>
       <button class="key" id="invite" data-t="invite"></button>
       <button class="key" id="chat-btn"><span data-t="chat"></span><b id="chat-badge" hidden>0</b></button>
     </div>
@@ -168,6 +171,25 @@
   </header>
   <div class="vgrid" id="vgrid"></div>
 </aside>
+<div class="sheet" id="public-sheet" hidden>
+  <div class="sheet-card wide">
+    <h2 data-t="pub_title"></h2>
+    <p data-t="pub_intro"></p>
+    <div class="pub-list" id="public-list"></div>
+    <div class="sheet-keys"><button class="key" id="public-refresh" data-t="pub_refresh"></button><button class="key" id="public-close" data-t="close"></button></div>
+  </div>
+</div>
+
+<div class="sheet" id="room-sheet" hidden>
+  <div class="sheet-card">
+    <h2 data-t="room_sheet_title"></h2>
+    <p id="room-note"></p>
+    <label class="switch" id="room-public-row"><input type="checkbox" id="room-public"><i></i><span><span data-t="room_list"></span> <small data-t="room_list_small"></small></span></label>
+    <label class="field" id="room-about-row"><span data-t="room_about"></span><input id="room-about" maxlength="100" data-tp="room_about_ph" autocomplete="off"></label>
+    <div class="sheet-keys"><button class="key" id="room-close" data-t="close"></button><button class="key send" id="room-save" data-t="save"></button></div>
+  </div>
+</div>
+
 <div class="sheet" id="invite-sheet" hidden>
   <div class="sheet-card">
     <h2 data-t="invite_title"></h2>

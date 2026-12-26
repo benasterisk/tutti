@@ -7,6 +7,7 @@
 //! A second thread serves the administration page over HTTP (see `admin`).
 
 mod admin;
+mod directory;
 mod net;
 
 use std::collections::hash_map::RandomState;
@@ -74,6 +75,10 @@ pub struct State {
     pub port: u16,
     /// How this relay is reached from outside (see `net`).
     pub net: net::Net,
+    /// Whether this relay is in the public directory, and under what name.
+    pub listing: directory::Listing,
+    /// What the masters of the rooms have said about them (public rooms only matter).
+    pub rooms: HashMap<String, directory::RoomInfo>,
 }
 
 fn random_token() -> u32 {
@@ -88,6 +93,10 @@ fn random_token() -> u32 {
 }
 
 fn main() -> std::io::Result<()> {
+    // This program is also the public directory, on the one machine that runs it.
+    if let Ok(listen) = std::env::var("TUTTI_DIRECTORY_LISTEN") {
+        return directory::run(&listen);
+    }
     let port = std::env::var("TUTTI_PORT")
         .ok()
         .and_then(|p| p.parse().ok())
@@ -111,9 +120,12 @@ fn main() -> std::io::Result<()> {
         relayed: 0,
         port,
         net: net::Net::new(),
+        listing: directory::Listing::load(),
+        rooms: HashMap::new(),
     }));
     admin::spawn(state.clone());
     net::spawn(state.clone(), port);
+    directory::spawn(state.clone());
     match UdpSocket::bind(("0.0.0.0", port + 1)) {
         Ok(video) => {
             println!("video relay on udp/{}", port + 1);
@@ -272,6 +284,27 @@ fn main() -> std::io::Result<()> {
                             }
                         }
                     }
+                    proto::PROBE if len == 10 => {
+                        // The directory checks that this relay is reached from outside.
+                        if st.listing.public {
+                            buf[1] = proto::PROBED;
+                            let _ = sock.send_to(&buf[..10], from);
+                        }
+                    }
+                    proto::ROOMINFO if len >= 7 && len <= 7 + proto::MAX_COMMENT => {
+                        let token = proto::token_of(&buf[..len]);
+                        let sender = st.peers.get(&from).filter(|p| Some(p.token) == token && !p.knocking).map(|p| (p.id, p.room.clone()));
+                        if let Some((id, room)) = sender {
+                            // Only the room's master speaks for it, and only an open room on a public relay is listed.
+                            if directory::master(&st.peers, &room) == Some(id) && !room.starts_with(proto::PROTECTED) {
+                                let public = st.listing.public && buf[6] & proto::ROOM_PUBLIC != 0;
+                                let about = proto::tidy(&String::from_utf8_lossy(&buf[7..len]), proto::MAX_COMMENT);
+                                // The directory is told at once, not at the next minute.
+                                st.listing.dirty |= st.rooms.get(&room).map(|r| r.public != public || r.about != about).unwrap_or(public);
+                                st.rooms.insert(room, directory::RoomInfo { public, about });
+                            }
+                        }
+                    }
                     proto::BYE => {
                         let token = proto::token_of(&buf[..len]);
                         if st.peers.get(&from).map(|p| Some(p.token) == token).unwrap_or(false) {
@@ -304,6 +337,27 @@ fn main() -> std::io::Result<()> {
                 p.bps = std::mem::take(&mut p.tick_bytes) * 8;
             }
             send_rosters(&sock, &st.peers);
+            // A room is forgotten with its last musician; a private relay has no public room.
+            let relay_public = st.listing.public;
+            let peers = &st.peers;
+            st.rooms.retain(|room, _| peers.values().any(|p| !p.knocking && &p.room == room));
+            for info in st.rooms.values_mut() {
+                info.public &= relay_public;
+            }
+            let mut names: Vec<&str> = st.peers.values().filter(|p| p.active && !p.knocking).map(|p| p.room.as_str()).collect();
+            names.sort_unstable();
+            names.dedup();
+            for room in names {
+                let info = st.rooms.get(room);
+                let flags = if relay_public { proto::RELAY_PUBLIC } else { 0 } | if info.map(|i| i.public).unwrap_or(false) { proto::ROOM_PUBLIC } else { 0 };
+                let mut out = vec![proto::MAGIC, proto::ROOMSTATE, flags, directory::master(&st.peers, room).unwrap_or(0)];
+                out.extend_from_slice(info.map(|i| i.about.as_bytes()).unwrap_or(b""));
+                for (addr, p) in st.peers.iter() {
+                    if p.active && !p.send_only && !p.knocking && p.room == room {
+                        let _ = sock.send_to(&out, addr);
+                    }
+                }
+            }
             // Tell the clients how this relay is reached, for the invitations they write.
             let mut info = vec![proto::MAGIC, proto::INFO];
             info.extend_from_slice(st.net.info(st.port).as_bytes());

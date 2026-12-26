@@ -63,5 +63,18 @@
   "kick_q": "Exclure {0} pendant 10 minutes ? Toutes les entrées venant de la même adresse seront coupées.",
   "close_q": "Fermer ce salon pendant 10 minutes ?",
   "err_missing": "Le relais n'a pas pu démarrer : tutti-server est introuvable à côté de ce programme ({0}).",
-  "err_busy": "Le relais n'a pas pu démarrer : un autre relais Tutti tourne déjà sur cet ordinateur, ou le port 4800 est occupé."
+  "err_busy": "Le relais n'a pas pu démarrer : un autre relais Tutti tourne déjà sur cet ordinateur, ou le port 4800 est occupé.",
+  "dir_h": "Annuaire public",
+  "dir_switch": "Relais public",
+  "dir_switch_small": "il apparaît dans l'application de tous les musiciens, avec son adresse Internet",
+  "dir_name": "Nom du relais",
+  "dir_about": "Présentation : style, qui est bienvenu",
+  "dir_save": "Enregistrer",
+  "dir_private": "Relais privé : il n'apparaît nulle part, et aucun de ses salons ne peut être public.",
+  "dir_pending": "Inscription en cours…",
+  "dir_listed": "Inscrit dans l'annuaire : tous les musiciens le voient. Chaque maître de salon choisit si son salon est public.",
+  "dir_unreachable": "Refusé par l'annuaire : ce relais n'est pas joignable depuis Internet. Ouvrez d'abord les ports, voir plus haut.",
+  "dir_refused": "L'annuaire n'a pas accepté ce relais.",
+  "dir_offline": "Annuaire injoignable pour l'instant ; nouvel essai chaque minute.",
+  "tag_public": "public"
 }

@@ -49,6 +49,9 @@ pub struct Config {
     pub key: Option<String>,
     /// This device created the room: it is asked to accept those who knock.
     pub owner: bool,
+    /// Wished for the room when this device is its master: listed in the public
+    /// directory, with a few words about it. `None` leaves the room as it is.
+    pub room_wish: Option<(bool, String)>,
 }
 
 impl Default for Config {
@@ -68,6 +71,7 @@ impl Default for Config {
             codec: Codec::Auto,
             key: None,
             owner: false,
+            room_wish: None,
         }
     }
 }
@@ -214,6 +218,10 @@ pub struct Shared {
     signals: Mutex<Vec<(u8, Vec<u8>)>>,
     /// How the relay says it is reached: (from the Internet, from its own network).
     relay_addrs: Mutex<(String, String)>,
+    /// What the relay says of the room: (relay public, room public, master's id, comment).
+    room_state: Mutex<(bool, bool, u8, String)>,
+    /// What this device wants for the room, sent while it is the master.
+    room_wish: Mutex<Option<(bool, String)>>,
 }
 
 impl Shared {
@@ -224,6 +232,16 @@ impl Shared {
     /// The relay's addresses for invitations: (public, local), empty when unknown.
     pub fn relay_addrs(&self) -> (String, String) {
         self.relay_addrs.lock().unwrap().clone()
+    }
+    /// (relay public, room public, this device is the room's master, comment).
+    pub fn room_state(&self) -> (bool, bool, bool, String) {
+        let s = self.room_state.lock().unwrap();
+        let me = self.inputs[0].id.load(Relaxed);
+        (s.0, s.1, me != 0 && s.2 == me, s.3.clone())
+    }
+    /// The master declares the room public or private, with a comment.
+    pub fn set_room(&self, public: bool, about: &str) {
+        *self.room_wish.lock().unwrap() = Some((public, proto::tidy(about, proto::MAX_COMMENT)));
     }
     pub fn secure(&self) -> bool {
         self.room_key.is_some()
@@ -500,6 +518,8 @@ impl Engine {
             denied: Mutex::new(Vec::new()),
             signals: Mutex::new(Vec::new()),
             relay_addrs: Mutex::new((String::new(), String::new())),
+            room_state: Mutex::new((false, false, 0, String::new())),
+            room_wish: Mutex::new(config.room_wish.clone().map(|(public, about)| (public, proto::tidy(&about, proto::MAX_COMMENT)))),
         });
         let sealer = || shared.room_key.as_ref().map(|k| k.sealer());
         let first_frame = shared.tx_params().0;
@@ -837,6 +857,7 @@ fn net_loop(socks: Vec<UdpSocket>, server: SocketAddr, shared: Arc<Shared>, cfg:
     // Chat messages being sent: UDP may lose one, so each goes out three times.
     let mut saying: Vec<(Vec<u8>, u8, Instant)> = Vec::new();
     let mut said = 0u16;
+    let mut room_said = Instant::now();
     // Opus decoders, one per musician heard, and the reception statistics of the last two seconds.
     let mut decoders: HashMap<u8, codec::Receiver> = HashMap::new();
     let (mut win_lost, mut win_total, mut win_start) = (0u64, 0u64, Instant::now());
@@ -927,6 +948,21 @@ fn net_loop(socks: Vec<UdpSocket>, server: SocketAddr, shared: Arc<Shared>, cfg:
         }
 
         let token = shared.inputs[0].token.load(Relaxed);
+        if token != 0 && shared.room_key.is_none() && room_said.elapsed() >= Duration::from_secs(1) {
+            // The master's wish for the room, repeated until the relay says the same.
+            let (relay_public, public, master, about) = shared.room_state();
+            let wish = shared.room_wish.lock().unwrap().clone();
+            if let Some((wish, text)) = wish {
+                if master && ((wish && relay_public) != public || text != about) {
+                    room_said = Instant::now();
+                    let mut p = vec![proto::MAGIC, proto::ROOMINFO];
+                    p.extend_from_slice(&token.to_le_bytes());
+                    p.push(if wish { proto::ROOM_PUBLIC } else { 0 });
+                    p.extend_from_slice(text.as_bytes());
+                    let _ = socks[0].send_to(&p, server);
+                }
+            }
+        }
         if token != 0 {
             for text in std::mem::take(&mut shared.chat.lock().unwrap().outbox) {
                 said = said.wrapping_add(1);
@@ -1117,6 +1153,10 @@ fn net_loop(socks: Vec<UdpSocket>, server: SocketAddr, shared: Arc<Shared>, cfg:
                     peer.name = name;
                     peer.instrument = instrument.min(proto::INSTRUMENT_MAX);
                 }
+            }
+            proto::ROOMSTATE if len >= 4 && len <= 4 + proto::MAX_COMMENT => {
+                let about = proto::tidy(&String::from_utf8_lossy(&p[4..]), proto::MAX_COMMENT);
+                *shared.room_state.lock().unwrap() = (p[2] & proto::RELAY_PUBLIC != 0, p[2] & proto::ROOM_PUBLIC != 0, p[3], about);
             }
             proto::INFO if len > 2 && len < 200 => {
                 let text = String::from_utf8_lossy(&p[2..]).into_owned();

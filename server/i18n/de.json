@@ -63,5 +63,18 @@
   "kick_q": "{0} für 10 Minuten rauswerfen? Alle Eingänge von derselben Adresse werden getrennt.",
   "close_q": "Diesen Raum für 10 Minuten schließen?",
   "err_missing": "Das Relay konnte nicht starten: tutti-server wurde neben diesem Programm nicht gefunden ({0}).",
-  "err_busy": "Das Relay konnte nicht starten: Auf diesem Computer läuft bereits ein anderes Tutti-Relay, oder Port 4800 ist belegt."
+  "err_busy": "Das Relay konnte nicht starten: Auf diesem Computer läuft bereits ein anderes Tutti-Relay, oder Port 4800 ist belegt.",
+  "dir_h": "Öffentliches Verzeichnis",
+  "dir_switch": "Öffentliches Relay",
+  "dir_switch_small": "es erscheint mit seiner Internetadresse in der App aller Musiker",
+  "dir_name": "Name des Relays",
+  "dir_about": "Vorstellung: Stil, wer willkommen ist",
+  "dir_save": "Speichern",
+  "dir_private": "Privates Relay: Es erscheint nirgends, und keiner seiner Räume kann öffentlich sein.",
+  "dir_pending": "Wird eingetragen…",
+  "dir_listed": "Im Verzeichnis eingetragen: Alle Musiker sehen es. Die Leitung jedes Raums entscheidet, ob ihr Raum öffentlich ist.",
+  "dir_unreachable": "Vom Verzeichnis abgelehnt: Dieses Relay ist aus dem Internet nicht erreichbar. Öffne zuerst die Ports, siehe oben.",
+  "dir_refused": "Das Verzeichnis hat dieses Relay nicht angenommen.",
+  "dir_offline": "Verzeichnis momentan nicht erreichbar; neuer Versuch jede Minute.",
+  "tag_public": "öffentlich"
 }

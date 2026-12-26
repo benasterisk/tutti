@@ -540,3 +540,20 @@ body.video-view .vpanel[data-count="0"] .vgrid::before {
 #invite-ask-row[hidden] { display: none; }
 #invite-qr { align-self: center; width: min(220px, 60vw); height: auto; border-radius: 8px; background: #fff; }
 #invite-qr[hidden] { display: none; }
+
+/* ───── the public directory ───── */
+.key.wide { width: 100%; }
+.sheet-card.wide { width: min(620px, 100%); max-height: calc(100vh - 36px); }
+.pub-list { display: flex; flex-direction: column; gap: 12px; overflow-y: auto; min-height: 80px; padding-inline-end: 4px; }
+.pub-relay { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: rgba(0,0,0,.22); }
+.pub-relay header { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.pub-relay header b { font-size: 17px; color: var(--txt); overflow-wrap: anywhere; }
+.pub-count { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+.pub-relay p { margin: 0; overflow-wrap: anywhere; }
+.pub-room { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 6px; background: var(--lcd-bg); border: 1px solid #000; }
+.pub-text { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.pub-text b { color: var(--lcd-txt); font-family: var(--f-mono, monospace); overflow-wrap: anywhere; }
+.pub-text p { flex-basis: 100%; font-size: 14px; }
+.pub-relay > .key { align-self: flex-start; }
+.pub-note { color: var(--dim); font-size: 14px; }
+html.no-track .pub-count { letter-spacing: 0; }
