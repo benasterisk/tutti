@@ -75,6 +75,8 @@
   "f4.p2": "Jeśli router odmówi, przekaźnik podaje dokładne ustawienia do wpisania. <a href=\"relais.html\">Postaw przekaźnik</a>",
   "f4.a": "dźwięk, czat",
   "f4.b": "wideo",
+  "srv.h": "Publiczny przekaźnik na próbę",
+  "srv.p": "Przekaźnik „OpenMindLab” we Francji jest otwarty dla wszystkich. Zainstaluj Tutti, dotknij „Pokoje publiczne” na ekranie początkowym, a potem wejdź do pokoju lub otwórz własny. Ten przekaźnik nie ma na razie połączenia przewodowego: dźwięk może chwilami przerywać. Na swoje próby lepiej <a href=\"relais.html\">postawić własny przekaźnik</a>.",
   "who.h": "Dla kogo",
   "who.p": "Dla zespołów, które chcą grać razem na odległość i w których ktoś może zostawić włączony komputer na czas próby. Kilku muzyków przy jednej karcie dźwiękowej może wejść do pokoju razem, każdy z własnym kanałem.",
   "start.h": "Na początek",

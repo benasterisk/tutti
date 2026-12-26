@@ -77,6 +77,8 @@ window.TUTTI_TEXTS["de"] = {
  "f4.p2": "Wenn der Router ablehnt, zeigt es die genauen Einstellungen an, die du eintragen musst. <a href=\"relais.html\">Relay betreiben</a>",
  "f4.a": "Sound, Chat",
  "f4.b": "Video",
+ "srv.h": "Ein öffentliches Relay zum Ausprobieren",
+ "srv.p": "Das Relay „OpenMindLab“ in Frankreich steht allen offen. Installiere Tutti, tippe auf dem Startbildschirm auf „Öffentliche Räume“ und betritt dann einen Raum oder eröffne deinen eigenen. Dieses Relay hat derzeit keine kabelgebundene Verbindung: Der Ton kann zeitweise aussetzen. Für eure Proben solltet ihr lieber <a href=\"relais.html\">ein eigenes Relay betreiben</a>.",
  "who.h": "Für wen",
  "who.p": "Für Bands, die aus der Ferne zusammen spielen möchten und bei denen jemand während der Probe einen Rechner eingeschaltet lassen kann. Mehrere Musiker an einer gemeinsamen Soundkarte können zusammen den Raum betreten, jeder mit eigenem Kanalzug.",
  "start.h": "So geht’s los",

@@ -75,6 +75,8 @@
   "f4.p2": "If the router refuses, it gives the exact settings to enter. <a href=\"relais.html\">Host the relay</a>",
   "f4.a": "sound, chat",
   "f4.b": "video",
+  "srv.h": "A public relay to try it",
+  "srv.p": "The “OpenMindLab” relay, in France, is open to everyone. Install Tutti, tap “Public rooms” on the entry screen, then enter a room or open your own. This relay has no wired connection for now: the sound may drop out at times. For your rehearsals, you had better <a href=\"relais.html\">host your own relay</a>.",
   "who.h": "Who it is for",
   "who.p": "For bands who want to play together remotely, with one member able to leave a computer on during the rehearsal. Several musicians around one sound card can enter the room together, each with their own strip.",
   "start.h": "Getting started",

@@ -77,6 +77,8 @@ window.TUTTI_TEXTS["nl"] = {
  "f4.p2": "Weigert de router, dan geeft hij de exacte instellingen die je moet invullen. <a href=\"relais.html\">De relay hosten</a>",
  "f4.a": "geluid, chat",
  "f4.b": "video",
+ "srv.h": "Een openbare relay om het te proberen",
+ "srv.p": "De relay ‘OpenMindLab’, in Frankrijk, staat open voor iedereen. Installeer Tutti, tik op het beginscherm op ‘Openbare ruimtes’ en ga dan een ruimte binnen of open je eigen ruimte. Deze relay heeft voorlopig geen bekabelde verbinding: het geluid kan af en toe wegvallen. Voor je repetities kun je beter <a href=\"relais.html\">je eigen relay hosten</a>.",
  "who.h": "Voor wie",
  "who.p": "Voor bands die op afstand samen willen spelen en waarvan één lid tijdens de repetitie een computer aan kan laten staan. Meerdere muzikanten rond dezelfde geluidskaart kunnen samen de ruimte betreden, ieder met een eigen kanaalstrip.",
  "start.h": "Aan de slag",

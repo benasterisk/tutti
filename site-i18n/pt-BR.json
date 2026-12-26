@@ -75,6 +75,8 @@
   "f4.p2": "Se o roteador recusar, ele indica as configurações exatas a inserir. <a href=\"relais.html\">Hospedar o relay</a>",
   "f4.a": "som, chat",
   "f4.b": "vídeo",
+  "srv.h": "Um relay público para experimentar",
+  "srv.p": "O relay “OpenMindLab”, na França, está aberto a todos. Instale o Tutti, toque em “Salas públicas” na tela de entrada e entre em uma sala ou abra a sua. Por enquanto, este relay não tem conexão com fio: o som pode falhar em alguns momentos. Para seus ensaios, é melhor <a href=\"relais.html\">hospedar seu próprio relay</a>.",
   "who.h": "Para quem é",
   "who.p": "Para bandas que querem tocar juntas a distância e em que alguém pode deixar um computador ligado durante o ensaio. Vários músicos reunidos em torno da mesma placa de som podem entrar juntos na sala, cada um com seu próprio canal.",
   "start.h": "Para começar",

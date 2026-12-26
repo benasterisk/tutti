@@ -75,6 +75,8 @@
   "f4.p2": "Jika router menolak, relay menunjukkan pengaturan persis yang harus dimasukkan. <a href=\"relais.html\">Jalankan relay</a>",
   "f4.a": "suara, obrolan",
   "f4.b": "video",
+  "srv.h": "Relay publik untuk mencoba",
+  "srv.p": "Relay “OpenMindLab” di Prancis terbuka untuk semua orang. Instal Tutti, ketuk “Ruang publik” di layar awal, lalu masuk ke sebuah ruang atau buka ruang Anda sendiri. Untuk saat ini relay ini belum memakai koneksi kabel: suaranya sesekali bisa terputus. Untuk latihan Anda, sebaiknya <a href=\"relais.html\">jalankan relay Anda sendiri</a>.",
   "who.h": "Untuk siapa",
   "who.p": "Untuk band yang ingin bermain bersama dari jarak jauh, dan salah satu anggotanya bisa membiarkan komputer menyala selama latihan. Beberapa pemusik yang berkumpul di satu sound card bisa masuk ruang bersama, masing-masing dengan kanalnya sendiri.",
   "start.h": "Cara memulai",

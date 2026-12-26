@@ -75,6 +75,8 @@
   "f4.p2": "Si el router se niega, indica los ajustes exactos que hay que introducir. <a href=\"relais.html\">Alojar el relé</a>",
   "f4.a": "sonido, chat",
   "f4.b": "vídeo",
+  "srv.h": "Un relé público para probar",
+  "srv.p": "El relé «OpenMindLab», en Francia, está abierto a todos. Instala Tutti, toca «Salas públicas» en la pantalla de entrada y entra en una sala o abre la tuya. Por ahora este relé no tiene conexión por cable: el sonido puede entrecortarse a veces. Para tus ensayos, es mejor <a href=\"relais.html\">alojar tu propio relé</a>.",
   "who.h": "Para quién",
   "who.p": "Para grupos que quieren tocar juntos a distancia y en los que alguien puede dejar un ordenador encendido durante el ensayo. Varios músicos reunidos en torno a una misma tarjeta de sonido pueden entrar juntos en la sala, cada uno con su propio canal.",
   "start.h": "Para empezar",

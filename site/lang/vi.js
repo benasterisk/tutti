@@ -77,6 +77,8 @@ window.TUTTI_TEXTS["vi"] = {
  "f4.p2": "Nếu router từ chối, relay chỉ rõ chính xác các thông số cần nhập. <a href=\"relais.html\">Tự chạy relay</a>",
  "f4.a": "âm thanh, trò chuyện",
  "f4.b": "video",
+ "srv.h": "Một relay công khai để dùng thử",
+ "srv.p": "Relay “OpenMindLab” đặt tại Pháp mở cho tất cả mọi người. Cài đặt Tutti, chạm “Phòng công khai” ở màn hình vào, rồi vào một phòng hoặc mở phòng của riêng bạn. Hiện relay này chưa có kết nối có dây: âm thanh đôi lúc có thể bị ngắt quãng. Cho các buổi tập của mình, bạn nên <a href=\"relais.html\">tự chạy relay của riêng mình</a>.",
  "who.h": "Dành cho ai",
  "who.p": "Cho các ban nhạc muốn chơi cùng nhau từ xa, và có một thành viên có thể để máy tính bật trong suốt buổi tập. Nhiều nhạc công quây quanh cùng một sound card có thể cùng vào phòng, mỗi người một kênh riêng.",
  "start.h": "Bắt đầu",

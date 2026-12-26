@@ -75,6 +75,8 @@
   "f4.p2": "Se il router rifiuta, indica le impostazioni esatte da inserire. <a href=\"relais.html\">Ospitare il relay</a>",
   "f4.a": "audio, chat",
   "f4.b": "video",
+  "srv.h": "Un relay pubblico per provare",
+  "srv.p": "Il relay «OpenMindLab», in Francia, è aperto a tutti. Installa Tutti, tocca «Stanze pubbliche» nella schermata di ingresso, poi entra in una stanza o apri la tua. Per ora questo relay non ha una connessione via cavo: l’audio a volte può saltare. Per le tue prove, è meglio <a href=\"relais.html\">ospitare il tuo relay</a>.",
   "who.h": "Per chi",
   "who.p": "Per i gruppi che vogliono suonare insieme a distanza e in cui un membro può lasciare un computer acceso durante le prove. Più musicisti riuniti attorno alla stessa scheda audio possono entrare nella stanza insieme, ognuno con il proprio canale.",
   "start.h": "Per iniziare",

@@ -75,6 +75,8 @@
   "f4.p2": "Modem reddederse, girilmesi gereken ayarları tam olarak belirtir. <a href=\"relais.html\">Aktarıcıyı barındırma</a>",
   "f4.a": "ses, sohbet",
   "f4.b": "video",
+  "srv.h": "Denemek için herkese açık bir aktarıcı",
+  "srv.p": "Fransa’daki “OpenMindLab” aktarıcısı herkese açık. Tutti’yi kurun, giriş ekranında “Herkese açık odalar”a dokunun, ardından bir odaya girin veya kendi odanızı açın. Bu aktarıcının şimdilik kablolu bağlantısı yok: ses zaman zaman kesilebilir. Provalarınız için <a href=\"relais.html\">kendi aktarıcınızı barındırmanız</a> daha iyi olur.",
   "who.h": "Kimler için",
   "who.p": "Uzaktan birlikte çalmak isteyen ve üyelerinden biri prova boyunca bir bilgisayarı açık bırakabilen gruplar için. Aynı ses kartının başında toplanan birkaç müzisyen, her biri kendi kanalıyla odaya birlikte girebilir.",
   "start.h": "Başlarken",

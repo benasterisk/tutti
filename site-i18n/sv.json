@@ -75,6 +75,8 @@
   "f4.p2": "Om routern vägrar anger det exakt vilka inställningar som ska göras. <a href=\"relais.html\">Kör reläet</a>",
   "f4.a": "ljud, chatt",
   "f4.b": "video",
+  "srv.h": "Ett offentligt relä för att prova",
+  "srv.p": "Reläet ”OpenMindLab” i Frankrike är öppet för alla. Installera Tutti, tryck på ”Offentliga rum” på startskärmen och gå sedan in i ett rum eller öppna ditt eget. Det här reläet har ingen trådbunden anslutning för tillfället: ljudet kan ibland hacka. För era repetitioner är det bättre att <a href=\"relais.html\">köra ett eget relä</a>.",
   "who.h": "För vem",
   "who.p": "För band som vill spela tillsammans på distans, där någon kan låta en dator stå på under repet. Flera musiker runt samma ljudkort kan gå in i rummet tillsammans, var och en med sin egen kanal.",
   "start.h": "Kom igång",

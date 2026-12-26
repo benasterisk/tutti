@@ -75,6 +75,8 @@
   "f4.p2": "Si la box refuse, il indique les réglages exacts à saisir. <a href=\"relais.html\">Héberger le relais</a>",
   "f4.a": "son, discussion",
   "f4.b": "vidéo",
+  "srv.h": "Un relais public pour essayer",
+  "srv.p": "Le relais « OpenMindLab », en France, est ouvert à tous. Installez Tutti, touchez « Salons publics » sur l’écran d’entrée, puis entrez dans un salon ou ouvrez le vôtre. Ce relais n’a pas de connexion filaire pour l’instant : le son peut sauter par moments. Pour vos répétitions, mieux vaut <a href=\"relais.html\">héberger votre propre relais</a>.",
   "who.h": "Pour qui",
   "who.p": "Pour les groupes qui veulent jouer ensemble à distance, et dont un membre peut laisser un ordinateur allumé pendant la répétition. Plusieurs musiciens réunis autour d’une même carte son peuvent entrer dans le salon ensemble, chacun avec sa tranche.",
   "start.h": "Pour commencer",
