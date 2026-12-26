@@ -1,0 +1,38 @@
+# Tutti: presentation and download pages, a fully static site (no backend, no form,
+# no cookie). Served straight by the shared Caddy front door from
+# /mnt/disk2/appdata/www/tutti (mounted read-only as /srv/www/tutti).
+# To update the site: replace the files, nothing to restart.
+# After editing THIS file: docker restart kairosthera-caddy-1 (the admin API is off).
+tutti.openmindlab.fr {
+	# Nothing here is ever written: reading only, and no request body.
+	@write not method GET HEAD
+	respond @write 405
+	request_body {
+		max_size 1KB
+	}
+	# Never serve hidden files.
+	@hidden path /.* /*/.*
+	respond @hidden 404
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		# The pages use no device and no third party: everything comes from this site.
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+		Content-Security-Policy "default-src none; script-src self; style-src self unsafe-inline; img-src self data:; font-src self; base-uri none; form-action none; frame-ancestors none"
+		Cross-Origin-Opener-Policy "same-origin"
+		Cache-Control "no-cache"
+		-Server
+	}
+
+	root * /srv/www/tutti
+	file_server
+	encode zstd gzip
+
+	log {
+		output stdout
+		format json
+	}
+}
