@@ -325,3 +325,5 @@ h1, h2, h3, dt { overflow-wrap: anywhere; hyphens: auto; }
 tbody th { min-width: 9em; hyphens: auto; }
 thead th, td { min-width: 6.5em; }
 .guide > *, .feat > * { min-width: 0; }
+
+.give-note { color: var(--dim, #9a8c78); font-size: 15px; max-width: 40em; }
