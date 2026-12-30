@@ -24,6 +24,8 @@ windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Network
 cpal = "0.15"
 # Only for the names of the ASIO channels, which cpal does not give (same crate as cpal uses).
 asio-sys = { version = "0.2", optional = true }
+# Only to read the ports of the JACK server and to wire ours to them (same crate as cpal uses).
+jack = { version = "0.11", optional = true }
 
 # Android: Oboe directly, to ask for the low-latency path (cpal does not).
 [target.'cfg(target_os = "android")'.dependencies]
@@ -33,4 +35,4 @@ oboe = { version = "0.6", features = ["shared-stdcxx"] }
 [features]
 # ASIO needs the Steinberg ASIO SDK and libclang at build time (see build-asio.cmd).
 asio = ["cpal/asio", "dep:asio-sys"]
-jack = ["cpal/jack"]
+jack = ["cpal/jack", "dep:jack"]

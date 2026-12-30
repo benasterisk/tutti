@@ -1,6 +1,10 @@
 What each version brings, in a few lines. tools/release.py puts the lines of the
 version being released into the signed manifest; the programs show them.
 
+## 0.8.3
+- JACK: the input and output lists show the real ports of the server, with their names.
+- JACK: Tutti wires its ports to the sound card by itself, with PipeWire too.
+
 ## 0.8.2
 - Updates panel: this version, the last check, a "Check now" button and the history of updates on this computer.
 - A sign in the top bar of a rehearsal when a new version is out.

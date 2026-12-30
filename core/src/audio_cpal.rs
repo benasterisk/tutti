@@ -83,7 +83,13 @@ fn devices_here(host: Option<&str>) -> (Vec<String>, Vec<String>) {
     let names = |it: Result<cpal::InputDevices<cpal::Devices>, cpal::DevicesError>| {
         it.map(|d| d.filter_map(|x| x.name().ok()).collect()).unwrap_or_default()
     };
-    (names(h.input_devices()), names(h.output_devices()))
+    let (mut ins, mut outs): (Vec<String>, Vec<String>) = (names(h.input_devices()), names(h.output_devices()));
+    // JACK: cpal lists its two clients on both sides; each side keeps its own.
+    if h.id().name() == "JACK" {
+        ins.retain(|n| !n.ends_with("_out"));
+        outs.retain(|n| !n.ends_with("_in"));
+    }
+    (ins, outs)
 }
 
 /// Number of channels the input device offers at 48 kHz (0 if it cannot be opened).
@@ -92,8 +98,46 @@ pub fn input_channels(host: Option<&str>, input: Option<&str>) -> usize {
     on_audio(move || input_channels_here(host.as_deref(), input.as_deref()))
 }
 
+/// JACK: the physical ports of the server, in its order: (capture, playback). cpal knows
+/// nothing of them: it offers "up to 64 channels" whatever the sound card has.
+#[cfg(feature = "jack")]
+fn jack_ports() -> Option<(Vec<String>, Vec<String>)> {
+    let (client, _) = jack::Client::new("tutti-ports", jack::ClientOptions::NO_START_SERVER).ok()?;
+    let list = |flags: jack::PortFlags| -> Vec<String> {
+        // Audio only (no MIDI), and not the "monitor" ports PipeWire adds to each output.
+        client.ports(None, Some("32 bit float mono audio"), jack::PortFlags::IS_PHYSICAL | flags).into_iter().filter(|n| !n.contains(":monitor_")).collect()
+    };
+    Some((list(jack::PortFlags::IS_OUTPUT), list(jack::PortFlags::IS_INPUT)))
+}
+#[cfg(not(feature = "jack"))]
+fn jack_ports() -> Option<(Vec<String>, Vec<String>)> {
+    None
+}
+
+/// The smallest number of channels cpal's JACK host accepts that holds `n`.
+fn jack_fit(n: usize) -> u16 {
+    [1u16, 2, 4, 6, 8, 16, 24, 32, 48, 64].into_iter().find(|c| *c as usize >= n).unwrap_or(64)
+}
+
+/// Wires our JACK ports to the physical ones, in order. cpal does it only for a server whose
+/// card is called "system" (jackd); with PipeWire the ports carry the name of the card and
+/// nothing would be connected. A link that exists already is refused: no harm.
+#[cfg(feature = "jack")]
+fn jack_wire(in_client: &str, out_client: &str, capture: &[String], playback: &[String]) {
+    let Ok((client, _)) = jack::Client::new("tutti-ports", jack::ClientOptions::NO_START_SERVER) else { return };
+    for (i, port) in capture.iter().enumerate() {
+        let _ = client.connect_ports_by_name(port, &format!("{in_client}:in_{i}"));
+    }
+    for (i, port) in playback.iter().enumerate() {
+        let _ = client.connect_ports_by_name(&format!("{out_client}:out_{i}"), port);
+    }
+}
+
 fn input_channels_here(host: Option<&str>, input: Option<&str>) -> usize {
     let h = host_named(host);
+    if h.id().name() == "JACK" {
+        return jack_ports().map(|(capture, _)| capture.len()).unwrap_or(2);
+    }
     let dev = input
         .and_then(|w| h.input_devices().ok()?.find(|d| d.name().ok().as_deref() == Some(w)))
         .or_else(|| h.default_input_device());
@@ -108,6 +152,9 @@ pub fn output_channels(host: Option<&str>, output: Option<&str>) -> usize {
     let (host, output) = (host.map(str::to_string), output.map(str::to_string));
     on_audio(move || {
         let h = host_named(host.as_deref());
+        if h.id().name() == "JACK" {
+            return jack_ports().map(|(_, playback)| playback.len()).unwrap_or(2);
+        }
         let dev = output
             .as_deref()
             .and_then(|w| h.output_devices().ok()?.find(|d| d.name().ok().as_deref() == Some(w)))
@@ -120,8 +167,23 @@ pub fn output_channels(host: Option<&str>, output: Option<&str>) -> usize {
 }
 
 /// The names the driver gives to its input and output channels ("CH 1", "MAIN L"...).
-/// Only ASIO has them; both lists are empty elsewhere, and the page then numbers the channels.
+/// ASIO and JACK have them; both lists are empty elsewhere, and the page then numbers the channels.
 pub fn channel_names(host: Option<&str>, input: Option<&str>) -> (Vec<String>, Vec<String>) {
+    #[cfg(feature = "jack")]
+    {
+        let host = host.map(str::to_string);
+        let jack = on_audio(move || {
+            if host_named(host.as_deref()).id().name() != "JACK" {
+                return None;
+            }
+            // "system:capture_1" says no more than "capture_1"; a card's own name is kept.
+            let short = |names: Vec<String>| names.into_iter().map(|n| n.strip_prefix("system:").map(str::to_string).unwrap_or(n)).collect();
+            Some(jack_ports().map(|(capture, playback)| (short(capture), short(playback))).unwrap_or_default())
+        });
+        if let Some(names) = jack {
+            return names;
+        }
+    }
     #[cfg(all(windows, feature = "asio"))]
     {
         let (host, input) = (host.map(str::to_string), input.map(str::to_string));
@@ -217,10 +279,18 @@ fn open_here(config: &Config, capture: Capture, playback: Playback) -> Result<(u
     // first or at a later entry). So the output is opened on the very same object.
     let out_dev = if host.id().name() == "ASIO" { in_dev.clone() } else { find(&config.output, false)? };
 
-    let in_cfg = pick(in_dev.supported_input_configs().map_err(|e| format!("Entrée : {e}"))?.collect(), None)
+    // JACK: as many ports as the server has physical ones, not the 64 that cpal offers.
+    let jack = if host.id().name() == "JACK" { Some(jack_ports().unwrap_or_default()) } else { None };
+    let in_want = jack.as_ref().map(|(capture, _)| jack_fit(capture.len().max(1)));
+    let out_want = match &jack {
+        Some(_) => Some(jack_fit(config.out_pair * 2 + 2)),
+        // The first pair needs two channels; another pair needs all of them open.
+        None if config.out_pair == 0 => Some(2),
+        None => None,
+    };
+    let in_cfg = pick(in_dev.supported_input_configs().map_err(|e| format!("Entrée : {e}"))?.collect(), in_want)
         .ok_or("L'entrée ne propose pas 48 kHz : réglez-la sur 48000 Hz dans les paramètres de son.")?;
-    // The first pair needs two channels; another pair needs all of them open.
-    let out_cfg = pick(out_dev.supported_output_configs().map_err(|e| format!("Sortie : {e}"))?.collect(), if config.out_pair == 0 { Some(2) } else { None })
+    let out_cfg = pick(out_dev.supported_output_configs().map_err(|e| format!("Sortie : {e}"))?.collect(), out_want)
         .ok_or("La sortie ne propose pas 48 kHz : réglez-la sur 48000 Hz dans les paramètres de son.")?;
     // A pair the device does not have (another card was chosen since) falls back to the first.
     let first = if config.out_pair * 2 + 1 < out_cfg.channels() as usize { config.out_pair * 2 } else { 0 };
@@ -251,6 +321,10 @@ fn open_here(config: &Config, capture: Capture, playback: Playback) -> Result<(u
 
     in_stream.play().map_err(|e| format!("Entrée : {e}"))?;
     out_stream.play().map_err(|e| format!("Sortie : {e}"))?;
+    #[cfg(feature = "jack")]
+    if let Some((capture, playback)) = &jack {
+        jack_wire(&in_dev.name().unwrap_or_default(), &out_dev.name().unwrap_or_default(), capture, playback);
+    }
 
     static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
     let ticket = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
