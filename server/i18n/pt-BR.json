@@ -85,5 +85,13 @@
   "upd_h": "Atualizações",
   "upd_none": "Este relay está atualizado (versão {0})",
   "upd_confirm": "Há músicos conectados. A atualização reinicia o relay e os interrompe por alguns segundos. Continuar?",
-  "upd_auto": "Atualizar automaticamente quando o relay estiver vazio"
+  "upd_auto": "Atualizar automaticamente quando o relay estiver vazio",
+  "upd_checked": "Última verificação: {0}",
+  "upd_never": "Ainda não verificado",
+  "upd_check": "Verificar agora",
+  "upd_checking": "Verificando…",
+  "upd_check_failed": "Não foi possível alcançar o servidor de atualização. O Tutti tentará de novo sozinho.",
+  "upd_history": "Histórico",
+  "upd_history_none": "Nenhuma atualização foi instalada neste computador ainda.",
+  "upd_hist_failed": "falhou"
 }

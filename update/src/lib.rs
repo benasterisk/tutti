@@ -10,6 +10,7 @@
 //!   tutti=1
 //!   version=0.8.0
 //!   asset=<target> TAB <file> TAB <sha256> TAB <size>
+//!   note=<one line of what this version brings>   (any number, optional)
 //!
 //! Targets: `win:tutti.exe` (one per program), `linux:x86_64` (the tar.gz),
 //! `mac:Tutti.app` (the zip of the bundle), `android` (the APK).
@@ -30,6 +31,9 @@ const RELEASES: &str = "https://github.com/benasterisk/tutti/releases";
 /// Where a person is sent when the program cannot update itself.
 pub const PAGE: &str = "https://tutti.openmindlab.fr/telecharger.html";
 const CHECK_EVERY: Duration = Duration::from_secs(6 * 3600);
+/// After a check that could not reach the server: sooner, then less and less often.
+const RETRY_AFTER: [u64; 3] = [120, 600, 1800];
+const HISTORY_KEPT: usize = 30;
 const MAX_FILE: u64 = 200 << 20;
 /// The exit code by which a relay tells the window that keeps it: start again, I am updated.
 pub const RESTART_CODE: i32 = 75;
@@ -45,6 +49,8 @@ pub struct Asset {
 pub struct Manifest {
     pub version: String,
     pub assets: Vec<Asset>,
+    /// What the version brings, a line each (in English).
+    pub notes: Vec<String>,
 }
 
 fn unhex(text: &str) -> Option<Vec<u8>> {
@@ -62,7 +68,7 @@ pub fn parse(text: &str, key: &str) -> Option<Manifest> {
     let sig = Signature::from_slice(&unhex(first.trim_end().strip_prefix("sig=")?)?).ok()?;
     let key = VerifyingKey::from_bytes(&unhex(key)?.try_into().ok()?).ok()?;
     key.verify(body.as_bytes(), &sig).ok()?;
-    let mut m = Manifest { version: String::new(), assets: Vec::new() };
+    let mut m = Manifest { version: String::new(), assets: Vec::new(), notes: Vec::new() };
     for line in body.lines() {
         match line.split_once('=') {
             Some(("version", v)) => m.version = v.trim().to_string(),
@@ -73,6 +79,7 @@ pub fn parse(text: &str, key: &str) -> Option<Manifest> {
                     m.assets.push(Asset { target: p[0].into(), file: p[1].into(), sha256: p[2].to_lowercase(), size: p[3].trim().parse().ok()? });
                 }
             }
+            Some(("note", v)) if m.notes.len() < 12 && !v.trim().is_empty() => m.notes.push(v.trim().chars().take(240).collect()),
             _ => {}
         }
     }
@@ -195,22 +202,108 @@ struct State {
     link: String,
     /// "", "busy", "done" or "failed".
     phase: &'static str,
+    /// When the last check ended (seconds since 1970; 0: none yet), and why it failed ("" if it did not).
+    checked: u64,
+    error: String,
+    checking: bool,
+    /// The updates installed on this computer, oldest first.
+    history: Vec<Past>,
+}
+
+/// One update in the history of this computer.
+#[derive(Clone)]
+struct Past {
+    at: u64,
+    from: String,
+    to: String,
+    ok: bool,
+    /// The notes of the version, or why it failed.
+    detail: String,
 }
 
 static STATE: Mutex<Option<State>> = Mutex::new(None);
+/// Wakes the watch before its time (`check_now`).
+static WAKE: Mutex<Option<std::sync::mpsc::Sender<()>>> = Mutex::new(None);
+
+fn now() -> u64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
+}
+
+/// Where the history is kept: with the person's data, not with the program (which is replaced).
+fn history_file() -> Option<PathBuf> {
+    let var = |k: &str| std::env::var_os(k).filter(|v| !v.is_empty()).map(PathBuf::from);
+    let dir = if cfg!(windows) {
+        var("APPDATA")?.join("Tutti")
+    } else if cfg!(target_os = "macos") {
+        var("HOME")?.join("Library/Application Support/Tutti")
+    } else if cfg!(target_os = "android") {
+        return None;
+    } else {
+        var("XDG_DATA_HOME").or_else(|| Some(var("HOME")?.join(".local/share")))?.join("tutti")
+    };
+    Some(dir.join("updates.txt"))
+}
+
+fn read_history() -> Vec<Past> {
+    let text = history_file().and_then(|f| std::fs::read_to_string(f).ok()).unwrap_or_default();
+    let mut all: Vec<Past> = text
+        .lines()
+        .filter_map(|l| {
+            let p: Vec<&str> = l.splitn(5, '\t').collect();
+            (p.len() == 5).then(|| Some(Past { at: p[0].parse().ok()?, from: p[1].into(), to: p[2].into(), ok: p[3] == "ok", detail: p[4].into() }))?
+        })
+        .collect();
+    let extra = all.len().saturating_sub(HISTORY_KEPT);
+    all.drain(..extra);
+    all
+}
+
+fn remember(past: Past) {
+    let mut guard = STATE.lock().unwrap();
+    let Some(st) = guard.as_mut() else { return };
+    st.history.push(past);
+    let extra = st.history.len().saturating_sub(HISTORY_KEPT);
+    st.history.drain(..extra);
+    let Some(file) = history_file() else { return };
+    let clean = |s: &str| s.replace(['\t', '\n', '\r'], " ");
+    let text: String = st.history.iter().map(|p| format!("{}\t{}\t{}\t{}\t{}\n", p.at, clean(&p.from), clean(&p.to), if p.ok { "ok" } else { "failed" }, clean(&p.detail))).collect();
+    if let Some(dir) = file.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    let _ = std::fs::write(file, text);
+}
 
 fn agent() -> ureq::Agent {
     ureq::AgentBuilder::new().timeout_connect(Duration::from_secs(10)).timeout(Duration::from_secs(600)).user_agent("tutti-update").build()
 }
 
-fn fetch_manifest() -> Option<Manifest> {
+/// A request, tried three times: on some networks the first connection after a pause
+/// goes nowhere (seen: 11 s, then "timed out"), and the next one passes at once.
+fn get(url: &str) -> Result<ureq::Response, String> {
+    let mut last = String::new();
+    for pause in [0, 2, 5] {
+        std::thread::sleep(Duration::from_secs(pause));
+        match agent().get(url).call() {
+            Ok(r) => return Ok(r),
+            // The server answered "no": asking again changes nothing.
+            Err(ureq::Error::Status(code, _)) => return Err(format!("{url}: status {code}")),
+            Err(e) => last = e.to_string(),
+        }
+    }
+    Err(last)
+}
+
+/// The manifest of the latest release if it is newer than this program; an error if the
+/// server could not be reached or its answer is not signed by the publisher.
+fn fetch_manifest() -> Result<Option<Manifest>, String> {
     let url = match base() {
         Some(b) => format!("{}/tutti-update.txt", b.trim_end_matches('/')),
         None => format!("{RELEASES}/latest/download/tutti-update.txt"),
     };
     let mut text = String::new();
-    agent().get(&url).call().ok()?.into_reader().take(64 << 10).read_to_string(&mut text).ok()?;
-    parse(&text, PUBLIC_KEY).filter(|m| newer(&m.version, env!("CARGO_PKG_VERSION")))
+    get(&url)?.into_reader().take(64 << 10).read_to_string(&mut text).map_err(|e| e.to_string())?;
+    let m = parse(&text, PUBLIC_KEY).ok_or("the manifest is not signed by the publisher")?;
+    Ok(Some(m).filter(|m| newer(&m.version, env!("CARGO_PKG_VERSION"))))
 }
 
 /// Starts looking for a new version, now and every few hours. TUTTI_UPDATE=off: never.
@@ -223,26 +316,58 @@ pub fn watch() {
             let _ = std::fs::remove_file(dir.join(format!("{p}.exe.new")));
         }
     }
-    *STATE.lock().unwrap() = Some(State { exe: exe.clone(), ..State::default() });
+    *STATE.lock().unwrap() = Some(State { exe: exe.clone(), history: read_history(), ..State::default() });
     if base().as_deref() == Some("off") {
         return;
     }
-    std::thread::spawn(move || loop {
+    let (tx, rx) = std::sync::mpsc::channel();
+    *WAKE.lock().unwrap() = Some(tx);
+    std::thread::spawn(move || {
+        let mut failures = 0;
         std::thread::sleep(Duration::from_secs(3));
-        if let Some(m) = fetch_manifest() {
-            let (mode, link) = match plan(&m, &exe) {
-                Plan::Manual(link) => ("manual", link),
-                _ => ("auto", String::new()),
-            };
+        loop {
             if let Some(st) = STATE.lock().unwrap().as_mut() {
-                if st.phase != "busy" && st.phase != "done" {
-                    println!("update: version {} is out ({mode})", m.version);
-                    (st.manifest, st.mode, st.link) = (Some(m), mode, link);
+                st.checking = true;
+            }
+            let found = fetch_manifest();
+            if let Some(st) = STATE.lock().unwrap().as_mut() {
+                (st.checking, st.checked) = (false, now());
+                st.error = found.as_ref().err().cloned().unwrap_or_default();
+                match &found {
+                    Err(e) => println!("update: check failed ({e})"),
+                    Ok(_) => {}
+                }
+                if let Ok(Some(m)) = found {
+                    let (mode, link) = match plan(&m, &exe) {
+                        Plan::Manual(link) => ("manual", link),
+                        _ => ("auto", String::new()),
+                    };
+                    if st.phase != "busy" && st.phase != "done" {
+                        if st.manifest.as_ref().map(|old| old.version != m.version).unwrap_or(true) {
+                            println!("update: version {} is out ({mode})", m.version);
+                        }
+                        (st.manifest, st.mode, st.link) = (Some(m), mode, link);
+                    }
+                    failures = 0;
+                } else if found.is_ok() {
+                    failures = 0;
+                } else {
+                    failures += 1;
                 }
             }
+            let wait = if failures == 0 { CHECK_EVERY } else { Duration::from_secs(RETRY_AFTER[(failures - 1).min(RETRY_AFTER.len() - 1)]) };
+            // Until the next check, or until someone asks for one.
+            let _ = rx.recv_timeout(wait);
+            while rx.try_recv().is_ok() {}
         }
-        std::thread::sleep(CHECK_EVERY);
     });
+}
+
+/// Looks for a new version now instead of at the next round.
+pub fn check_now() {
+    if let Some(tx) = WAKE.lock().unwrap().as_ref() {
+        let _ = tx.send(());
+    }
 }
 
 /// (the version that is out, mode, phase, link): what the pages show.
@@ -253,19 +378,53 @@ pub fn status() -> (Option<String>, &'static str, &'static str, String) {
     }
 }
 
+/// Everything the pages show about updates: this version, the one that is out and its
+/// notes, the last check, and the updates installed on this computer (latest first).
 pub fn status_json() -> String {
-    let (latest, mode, phase, link) = status();
-    let quote = |s: &str| format!("\"{}\"", s.replace(['"', '\\'], ""));
-    format!("{{\"latest\":{},\"mode\":\"{mode}\",\"phase\":\"{phase}\",\"link\":{}}}", latest.map(|v| quote(&v)).unwrap_or("null".into()), quote(&link))
+    let guard = STATE.lock().unwrap();
+    let Some(st) = guard.as_ref() else { return "null".into() };
+    let history: Vec<serde_json::Value> = st
+        .history
+        .iter()
+        .rev()
+        .map(|p| serde_json::json!({"at": p.at, "from": p.from, "to": p.to, "ok": p.ok, "detail": p.detail}))
+        .collect();
+    serde_json::json!({
+        "current": env!("CARGO_PKG_VERSION"),
+        "latest": st.manifest.as_ref().map(|m| m.version.clone()),
+        "notes": st.manifest.as_ref().map(|m| m.notes.clone()).unwrap_or_default(),
+        "mode": st.mode,
+        "phase": st.phase,
+        "link": st.link,
+        "watching": WAKE.lock().unwrap().is_some(),
+        "checking": st.checking,
+        "checked": st.checked,
+        "error": st.error,
+        "history": history,
+    })
+    .to_string()
 }
 
 fn download(asset: &Asset, version: &str, to: &Path) -> Result<(), String> {
     if asset.size > MAX_FILE {
         return Err("file too large".into());
     }
-    let answer = agent().get(&address(version, &asset.file)).call().map_err(|e| e.to_string())?;
-    let mut bytes = Vec::with_capacity(asset.size as usize);
-    answer.into_reader().take(asset.size + 1).read_to_end(&mut bytes).map_err(|e| e.to_string())?;
+    // A transfer cut on the way is asked again; a file that is whole but wrong is not.
+    let mut bytes = Vec::new();
+    let mut cut = String::new();
+    for _ in 0..3 {
+        bytes = Vec::with_capacity(asset.size as usize);
+        match get(&address(version, &asset.file))?.into_reader().take(asset.size + 1).read_to_end(&mut bytes) {
+            Ok(_) => {
+                cut.clear();
+                break;
+            }
+            Err(e) => cut = e.to_string(),
+        }
+    }
+    if !cut.is_empty() {
+        return Err(format!("{}: {cut}", asset.file));
+    }
     if bytes.len() as u64 != asset.size || hex(&Sha256::digest(&bytes)) != asset.sha256 {
         return Err(format!("{}: not the published file", asset.file));
     }
@@ -370,7 +529,19 @@ pub fn apply() -> bool {
         Err(e) => println!("update: failed ({e})"),
     }
     st.phase = if done.is_ok() { "done" } else { "failed" };
+    let past = Past {
+        at: now(),
+        from: env!("CARGO_PKG_VERSION").into(),
+        to: m.version.clone(),
+        ok: done.is_ok(),
+        detail: match &done {
+            Ok(()) => m.notes.join(" · "),
+            Err(e) => e.clone(),
+        },
+    };
     st.manifest = Some(m);
+    drop(guard);
+    remember(past);
     done.is_ok()
 }
 
@@ -420,10 +591,11 @@ mod tests {
     #[test]
     fn signed_or_nothing() {
         let (private, public) = new_key();
-        let body = "tutti=1\nversion=1.2.3\nasset=win:tutti.exe\ttutti.exe\tabcd\t12\nasset=x\t../evil\tab\t1\n";
+        let body = "tutti=1\nversion=1.2.3\nasset=win:tutti.exe\ttutti.exe\tabcd\t12\nasset=x\t../evil\tab\t1\nnote=Fixes the thing\nnote=\n";
         let text = sign(body, &private).unwrap();
         let m = parse(&text, &public).unwrap();
         assert_eq!((m.version.as_str(), m.assets.len(), m.assets[0].size), ("1.2.3", 1, 12));
+        assert_eq!(m.notes, ["Fixes the thing"]);
         assert!(parse(&text.replace("1.2.3", "1.2.4"), &public).is_none());
         assert!(parse(&text, &new_key().1).is_none());
         assert!(parse(body, &public).is_none());

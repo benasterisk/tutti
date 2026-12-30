@@ -158,5 +158,15 @@
   "upd_do": "Atualizar",
   "upd_get": "Baixar",
   "upd_busy": "Atualizando, reinício em instantes…",
-  "upd_failed": "A atualização falhou. Tente novamente mais tarde."
+  "upd_failed": "A atualização falhou. Tente novamente mais tarde.",
+  "upd_h": "Atualizações",
+  "upd_uptodate": "em dia",
+  "upd_checked": "Última verificação: {0}",
+  "upd_never": "Ainda não verificado",
+  "upd_check": "Verificar agora",
+  "upd_checking": "Verificando…",
+  "upd_check_failed": "Não foi possível alcançar o servidor de atualização. O Tutti tentará de novo sozinho.",
+  "upd_history": "Histórico",
+  "upd_history_none": "Nenhuma atualização foi instalada neste computador ainda.",
+  "upd_hist_failed": "falhou"
 }

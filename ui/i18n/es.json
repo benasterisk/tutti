@@ -158,5 +158,15 @@
   "upd_do": "Actualizar",
   "upd_get": "Descargar",
   "upd_busy": "Actualizando, reinicio en un momento…",
-  "upd_failed": "La actualización ha fallado. Inténtalo más tarde."
+  "upd_failed": "La actualización ha fallado. Inténtalo más tarde.",
+  "upd_h": "Actualizaciones",
+  "upd_uptodate": "al día",
+  "upd_checked": "Última comprobación: {0}",
+  "upd_never": "Aún sin comprobar",
+  "upd_check": "Comprobar ahora",
+  "upd_checking": "Comprobando…",
+  "upd_check_failed": "No se pudo contactar con el servidor de actualizaciones. Tutti lo volverá a intentar solo.",
+  "upd_history": "Historial",
+  "upd_history_none": "Todavía no se ha instalado ninguna actualización en este equipo.",
+  "upd_hist_failed": "fallida"
 }

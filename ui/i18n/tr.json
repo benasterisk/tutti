@@ -158,5 +158,15 @@
   "upd_do": "Güncelle",
   "upd_get": "İndir",
   "upd_busy": "Güncelleniyor, birazdan yeniden başlayacak…",
-  "upd_failed": "Güncelleme başarısız oldu. Daha sonra yeniden deneyin."
+  "upd_failed": "Güncelleme başarısız oldu. Daha sonra yeniden deneyin.",
+  "upd_h": "Güncellemeler",
+  "upd_uptodate": "güncel",
+  "upd_checked": "Son denetim: {0}",
+  "upd_never": "Henüz denetlenmedi",
+  "upd_check": "Şimdi denetle",
+  "upd_checking": "Denetleniyor…",
+  "upd_check_failed": "Güncelleme sunucusuna ulaşılamadı. Tutti kendiliğinden yeniden deneyecek.",
+  "upd_history": "Geçmiş",
+  "upd_history_none": "Bu bilgisayara henüz hiçbir güncelleme kurulmadı.",
+  "upd_hist_failed": "başarısız"
 }

@@ -85,5 +85,13 @@
   "upd_h": "Aggiornamenti",
   "upd_none": "Questo relay è aggiornato (versione {0})",
   "upd_confirm": "Ci sono musicisti connessi. L'aggiornamento riavvia il relay e li interrompe per qualche secondo. Continuare?",
-  "upd_auto": "Aggiorna automaticamente quando il relay è vuoto"
+  "upd_auto": "Aggiorna automaticamente quando il relay è vuoto",
+  "upd_checked": "Ultimo controllo: {0}",
+  "upd_never": "Non ancora controllato",
+  "upd_check": "Controlla ora",
+  "upd_checking": "Controllo in corso…",
+  "upd_check_failed": "Il server degli aggiornamenti non è raggiungibile. Tutti riproverà da solo.",
+  "upd_history": "Cronologia",
+  "upd_history_none": "Nessun aggiornamento è stato ancora installato su questo computer.",
+  "upd_hist_failed": "non riuscito"
 }

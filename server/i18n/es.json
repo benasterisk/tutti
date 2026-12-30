@@ -85,5 +85,13 @@
   "upd_h": "Actualizaciones",
   "upd_none": "Este relé está al día (versión {0})",
   "upd_confirm": "Hay músicos conectados. La actualización reinicia el relé y los corta unos segundos. ¿Continuar?",
-  "upd_auto": "Actualizar automáticamente cuando el relé esté vacío"
+  "upd_auto": "Actualizar automáticamente cuando el relé esté vacío",
+  "upd_checked": "Última comprobación: {0}",
+  "upd_never": "Aún sin comprobar",
+  "upd_check": "Comprobar ahora",
+  "upd_checking": "Comprobando…",
+  "upd_check_failed": "No se pudo contactar con el servidor de actualizaciones. Tutti lo volverá a intentar solo.",
+  "upd_history": "Historial",
+  "upd_history_none": "Todavía no se ha instalado ninguna actualización en este equipo.",
+  "upd_hist_failed": "fallida"
 }

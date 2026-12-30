@@ -158,5 +158,15 @@
   "upd_do": "Aktualisieren",
   "upd_get": "Herunterladen",
   "upd_busy": "Aktualisierung läuft, Neustart in Kürze…",
-  "upd_failed": "Die Aktualisierung ist fehlgeschlagen. Bitte später erneut versuchen."
+  "upd_failed": "Die Aktualisierung ist fehlgeschlagen. Bitte später erneut versuchen.",
+  "upd_h": "Updates",
+  "upd_uptodate": "aktuell",
+  "upd_checked": "Letzte Prüfung: {0}",
+  "upd_never": "Noch nicht geprüft",
+  "upd_check": "Jetzt prüfen",
+  "upd_checking": "Prüfung läuft…",
+  "upd_check_failed": "Der Update-Server ist nicht erreichbar. Tutti versucht es von selbst erneut.",
+  "upd_history": "Verlauf",
+  "upd_history_none": "Auf diesem Computer wurde noch kein Update installiert.",
+  "upd_hist_failed": "fehlgeschlagen"
 }

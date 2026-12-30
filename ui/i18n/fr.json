@@ -158,5 +158,15 @@
   "upd_do": "Mettre à jour",
   "upd_get": "Télécharger",
   "upd_busy": "Mise à jour en cours, redémarrage dans un instant…",
-  "upd_failed": "La mise à jour a échoué. Réessayez plus tard."
+  "upd_failed": "La mise à jour a échoué. Réessayez plus tard.",
+  "upd_h": "Mises à jour",
+  "upd_uptodate": "à jour",
+  "upd_checked": "Dernière vérification : {0}",
+  "upd_never": "Pas encore vérifié",
+  "upd_check": "Vérifier maintenant",
+  "upd_checking": "Vérification…",
+  "upd_check_failed": "Le serveur de mise à jour est injoignable. Tutti réessaiera tout seul.",
+  "upd_history": "Historique",
+  "upd_history_none": "Aucune mise à jour n’a encore été installée sur cet ordinateur.",
+  "upd_hist_failed": "échec"
 }

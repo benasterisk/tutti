@@ -139,6 +139,8 @@ fn serve(mut s: TcpStream, state: &Mutex<State>, password: &str) -> std::io::Res
         }
         ("POST", "/api/update") => {
             match param("auto") {
+                // "Check now".
+                _ if param("check").is_some() => tutti_update::check_now(),
                 // The keeper lets the relay update itself when it is empty, or not.
                 Some(auto) => state.lock().unwrap().listing.set_auto_update(auto == "1"),
                 // The keeper asks for the new version now, musicians or not.

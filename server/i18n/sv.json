@@ -85,5 +85,13 @@
   "upd_h": "Uppdateringar",
   "upd_none": "Detta relä är uppdaterat (version {0})",
   "upd_confirm": "Musiker är anslutna. Uppdateringen startar om reläet och bryter dem i några sekunder. Fortsätta?",
-  "upd_auto": "Uppdatera automatiskt när reläet är tomt"
+  "upd_auto": "Uppdatera automatiskt när reläet är tomt",
+  "upd_checked": "Senaste kontroll: {0}",
+  "upd_never": "Inte kontrollerat än",
+  "upd_check": "Kontrollera nu",
+  "upd_checking": "Kontrollerar…",
+  "upd_check_failed": "Uppdateringsservern kunde inte nås. Tutti försöker igen av sig självt.",
+  "upd_history": "Historik",
+  "upd_history_none": "Ingen uppdatering har installerats på den här datorn än.",
+  "upd_hist_failed": "misslyckades"
 }

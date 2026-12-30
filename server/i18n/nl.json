@@ -85,5 +85,13 @@
   "upd_h": "Updates",
   "upd_none": "Deze relay is up-to-date (versie {0})",
   "upd_confirm": "Er zijn muzikanten verbonden. Bijwerken herstart de relay en onderbreekt hen enkele seconden. Doorgaan?",
-  "upd_auto": "Automatisch bijwerken wanneer de relay leeg is"
+  "upd_auto": "Automatisch bijwerken wanneer de relay leeg is",
+  "upd_checked": "Laatste controle: {0}",
+  "upd_never": "Nog niet gecontroleerd",
+  "upd_check": "Nu controleren",
+  "upd_checking": "Controleren…",
+  "upd_check_failed": "De updateserver is niet bereikbaar. Tutti probeert het vanzelf opnieuw.",
+  "upd_history": "Geschiedenis",
+  "upd_history_none": "Op deze computer is nog geen update geïnstalleerd.",
+  "upd_hist_failed": "mislukt"
 }

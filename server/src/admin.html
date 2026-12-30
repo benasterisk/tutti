@@ -39,6 +39,18 @@
   .switch small { color: var(--dim); font-weight: 500; }
   #listing input:not([type]) { width: 100%; box-sizing: border-box; font: 500 16px var(--f-label); color: var(--txt); background: #0c0a08; border: 1px solid var(--line); border-radius: 6px; padding: 9px 10px; }
   #update .state { margin-bottom: 12px; flex-wrap: wrap; }
+  .upd-notes { margin: -4px 0 12px; padding-inline-start: 1.3em; font-size: 14px; color: var(--amber-hot, #ffd9a0); }
+  .upd-check { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; font-size: 14px; color: var(--dim); }
+  .upd-check span { flex: 1 1 200px; }
+  .upd-check span.bad { color: var(--amber-hot, #ffd9a0); }
+  .upd-hh { margin: 16px 0 8px; padding-top: 12px; border-top: 1px solid var(--line); font: 600 13px var(--f-label); text-transform: uppercase; letter-spacing: .12em; color: var(--dim); }
+  .upd-history { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; font-size: 14px; }
+  .upd-history li { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: baseline; }
+  .upd-history li b { font-weight: 500; color: var(--amber-hot, #ffd9a0); }
+  .upd-history li span, .upd-history li small, .upd-history li.none { color: var(--dim); }
+  .upd-history li small { grid-column: 1 / -1; font-size: 13px; }
+  .upd-history li.bad b { color: var(--red); }
+  .upd-history li.none { display: block; }
   #listing .state { margin-top: 12px; flex-wrap: wrap; }
   #update .state b, #listing .state b { font-weight: 500; flex: 1 1 240px; text-transform: none; letter-spacing: 0; font-size: 15px; color: var(--txt); }
   .roomhead p { margin: 2px 0 0; color: var(--dim); font-size: 14px; flex-basis: 100%; }
@@ -155,7 +167,11 @@
   <section class="module" id="update">
     <h2 data-t="upd_h"></h2>
     <div class="state"><i class="led" id="upd-led"></i><b id="upd-text"></b><button class="calm" id="upd-btn" hidden></button></div>
+    <ul class="upd-notes" id="upd-notes" hidden></ul>
     <label class="switch"><input type="checkbox" id="upd-auto"><i></i><span><b data-t="upd_auto"></b></span></label>
+    <div class="upd-check"><span id="upd-checked"></span><button class="calm" id="upd-check" data-t="upd_check"></button></div>
+    <h3 class="upd-hh" data-t="upd_history"></h3>
+    <ul class="upd-history" id="upd-history"></ul>
   </section>
 
   <section class="stats" id="stats"></section>
@@ -294,7 +310,25 @@ function renderUpdate(d) {
   setText("upd-btn", u.mode === "auto" ? t("upd_do") : t("upd_get"));
   $("upd-btn").hidden = !out || busy;
   if (document.activeElement !== $("upd-auto")) $("upd-auto").checked = !!d.auto_update;
+  // The last check, the notes of the version that is out, and what was installed here.
+  const when = (at) => new Date(at * 1000).toLocaleString(lang, { dateStyle: "medium", timeStyle: "short" });
+  setText("upd-checked", u.checking ? t("upd_checking") : u.error ? t("upd_check_failed") : u.checked ? t("upd_checked", when(u.checked)) : t("upd_never"));
+  $("upd-checked").className = !u.checking && u.error ? "bad" : "";
+  $("upd-check").hidden = !u.watching;
+  $("upd-check").disabled = !!u.checking || busy;
+  const print = JSON.stringify([u.notes, u.history, out]) + lang;
+  if (print !== updateDrawn) {
+    updateDrawn = print;
+    $("upd-notes").hidden = !(out && (u.notes || []).length);
+    $("upd-notes").innerHTML = (u.notes || []).map((n) => `<li>${esc(n)}</li>`).join("");
+    const past = u.history || [];
+    $("upd-history").innerHTML = past.length
+      ? past.map((p) => `<li${p.ok ? "" : ' class="bad"'}><b>${esc(p.from)} → ${esc(p.to)}</b><span>${esc(when(p.at))}${p.ok ? "" : " · " + esc(t("upd_hist_failed"))}</span>${p.detail ? `<small>${esc(p.detail)}</small>` : ""}</li>`).join("")
+      : `<li class="none">${esc(t("upd_history_none"))}</li>`;
+  }
 }
+let updateDrawn = "";
+$("upd-check").onclick = () => post("/api/update", { check: "1" });
 $("upd-btn").onclick = () => {
   const u = updateSeen || {};
   // In a browser the file is fetched by the browser; in the relay's window, the relay opens it.

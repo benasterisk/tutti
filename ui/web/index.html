@@ -89,6 +89,18 @@
         </div>
       </details>
 
+      <details class="drawer" id="updates">
+        <summary><span data-t="upd_h"></span><i class="led" id="upd-led"></i></summary>
+        <div class="drawer-body">
+          <p class="upd-state" id="upd-state"></p>
+          <ul class="upd-notes" id="upd-notes" hidden></ul>
+          <p class="upd-sub" id="upd-checked"></p>
+          <button type="button" class="key" id="upd-check" data-t="upd_check"></button>
+          <span class="upd-hh" data-t="upd_history"></span>
+          <ul class="upd-history" id="upd-history"></ul>
+        </div>
+      </details>
+
       <p class="hint" id="hint-android" data-th="hint_android" hidden></p>
       <div class="knock-box" id="knock-box" hidden>
         <p id="knock-text"></p>
@@ -109,6 +121,7 @@
       <span class="tb-label" data-t="room"></span>
       <div class="lcd-line" id="room-tape">–</div>
       <div class="link" id="link"><i class="led"></i><span id="link-text"></span></div>
+      <span class="upd-chip" id="upd-chip" hidden></span>
     </div>
     <div class="tb-group">
       <button class="key" id="cam-btn" data-t="camera"></button>

@@ -158,5 +158,15 @@
   "upd_do": "Bijwerken",
   "upd_get": "Downloaden",
   "upd_busy": "Bezig met bijwerken, herstart zo meteen…",
-  "upd_failed": "Het bijwerken is mislukt. Probeer het later opnieuw."
+  "upd_failed": "Het bijwerken is mislukt. Probeer het later opnieuw.",
+  "upd_h": "Updates",
+  "upd_uptodate": "up-to-date",
+  "upd_checked": "Laatste controle: {0}",
+  "upd_never": "Nog niet gecontroleerd",
+  "upd_check": "Nu controleren",
+  "upd_checking": "Controleren…",
+  "upd_check_failed": "De updateserver is niet bereikbaar. Tutti probeert het vanzelf opnieuw.",
+  "upd_history": "Geschiedenis",
+  "upd_history_none": "Op deze computer is nog geen update geïnstalleerd.",
+  "upd_hist_failed": "mislukt"
 }

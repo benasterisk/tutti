@@ -398,6 +398,8 @@ fn serve(mut s: TcpStream, hub: &Hub) -> std::io::Result<()> {
             // manifest, put in place, and the program starts again. Where it cannot
             // replace itself, the person's browser opens on the file instead.
             match tutti_update::status().1 {
+                // "Check now" in the updates drawer.
+                _ if input["check"].as_bool() == Some(true) => tutti_update::check_now(),
                 "auto" => {
                     std::thread::spawn(|| {
                         if tutti_update::apply() {
@@ -559,6 +561,7 @@ fn state(hub: &Hub) -> Value {
         "joined": true,
         "platform": hub.platform,
         "version": env!("CARGO_PKG_VERSION"),
+        "update": serde_json::from_str::<Value>(&tutti_update::status_json()).unwrap_or(Value::Null),
         "connected": s.connected.load(Relaxed),
         "secure": s.secure(),
         "owner": s.host,

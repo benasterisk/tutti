@@ -85,5 +85,13 @@
   "upd_h": "업데이트",
   "upd_none": "이 릴레이는 최신입니다 (버전 {0})",
   "upd_confirm": "연주자가 접속해 있습니다. 업데이트하면 릴레이가 다시 시작되어 몇 초간 끊깁니다. 계속할까요?",
-  "upd_auto": "릴레이가 비어 있을 때 자동으로 업데이트"
+  "upd_auto": "릴레이가 비어 있을 때 자동으로 업데이트",
+  "upd_checked": "마지막 확인: {0}",
+  "upd_never": "아직 확인하지 않음",
+  "upd_check": "지금 확인",
+  "upd_checking": "확인 중…",
+  "upd_check_failed": "업데이트 서버에 연결할 수 없습니다. Tutti가 자동으로 다시 시도합니다.",
+  "upd_history": "기록",
+  "upd_history_none": "이 컴퓨터에는 아직 설치된 업데이트가 없습니다.",
+  "upd_hist_failed": "실패"
 }

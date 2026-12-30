@@ -158,5 +158,15 @@
   "upd_do": "更新",
   "upd_get": "ダウンロード",
   "upd_busy": "更新中です。まもなく再起動します…",
-  "upd_failed": "更新に失敗しました。後でもう一度お試しください。"
+  "upd_failed": "更新に失敗しました。後でもう一度お試しください。",
+  "upd_h": "アップデート",
+  "upd_uptodate": "最新です",
+  "upd_checked": "最終確認：{0}",
+  "upd_never": "まだ確認していません",
+  "upd_check": "今すぐ確認",
+  "upd_checking": "確認中…",
+  "upd_check_failed": "アップデートサーバーに接続できませんでした。Tutti が自動で再試行します。",
+  "upd_history": "履歴",
+  "upd_history_none": "このコンピューターにはまだアップデートがインストールされていません。",
+  "upd_hist_failed": "失敗"
 }

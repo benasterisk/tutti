@@ -85,5 +85,13 @@
   "upd_h": "更新",
   "upd_none": "此中继已是最新（版本 {0}）",
   "upd_confirm": "有乐手正在连接。更新会重启中继，并让他们中断几秒钟。要继续吗？",
-  "upd_auto": "中继无人时自动更新"
+  "upd_auto": "中继无人时自动更新",
+  "upd_checked": "上次检查：{0}",
+  "upd_never": "尚未检查",
+  "upd_check": "立即检查",
+  "upd_checking": "正在检查…",
+  "upd_check_failed": "无法连接更新服务器。Tutti 会自动重试。",
+  "upd_history": "历史记录",
+  "upd_history_none": "这台电脑上还没有安装过更新。",
+  "upd_hist_failed": "失败"
 }

@@ -1,0 +1,13 @@
+What each version brings, in a few lines. tools/release.py puts the lines of the
+version being released into the signed manifest; the programs show them.
+
+## 0.8.2
+- Updates panel: this version, the last check, a "Check now" button and the history of updates on this computer.
+- A sign in the top bar of a rehearsal when a new version is out.
+- The update check tries again when the server cannot be reached, instead of waiting six hours.
+
+## 0.8.1
+- ASIO: the device list no longer empties after its first reading.
+- ASIO: no more crash when entering a room.
+- Input list shows the channel names given by the ASIO driver.
+- New setting "Output channels": choose which pair of outputs plays the mix.

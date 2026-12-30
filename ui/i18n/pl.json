@@ -158,5 +158,15 @@
   "upd_do": "Aktualizuj",
   "upd_get": "Pobierz",
   "upd_busy": "Trwa aktualizacja, za chwilę nastąpi ponowne uruchomienie…",
-  "upd_failed": "Aktualizacja nie powiodła się. Spróbuj ponownie później."
+  "upd_failed": "Aktualizacja nie powiodła się. Spróbuj ponownie później.",
+  "upd_h": "Aktualizacje",
+  "upd_uptodate": "aktualna",
+  "upd_checked": "Ostatnie sprawdzenie: {0}",
+  "upd_never": "Jeszcze nie sprawdzono",
+  "upd_check": "Sprawdź teraz",
+  "upd_checking": "Sprawdzanie…",
+  "upd_check_failed": "Nie udało się połączyć z serwerem aktualizacji. Tutti spróbuje ponownie samo.",
+  "upd_history": "Historia",
+  "upd_history_none": "Na tym komputerze nie zainstalowano jeszcze żadnej aktualizacji.",
+  "upd_hist_failed": "niepowodzenie"
 }

@@ -158,5 +158,15 @@
   "upd_do": "Aggiorna",
   "upd_get": "Scarica",
   "upd_busy": "Aggiornamento in corso, riavvio tra un attimo…",
-  "upd_failed": "Aggiornamento non riuscito. Riprova più tardi."
+  "upd_failed": "Aggiornamento non riuscito. Riprova più tardi.",
+  "upd_h": "Aggiornamenti",
+  "upd_uptodate": "aggiornato",
+  "upd_checked": "Ultimo controllo: {0}",
+  "upd_never": "Non ancora controllato",
+  "upd_check": "Controlla ora",
+  "upd_checking": "Controllo in corso…",
+  "upd_check_failed": "Il server degli aggiornamenti non è raggiungibile. Tutti riproverà da solo.",
+  "upd_history": "Cronologia",
+  "upd_history_none": "Nessun aggiornamento è stato ancora installato su questo computer.",
+  "upd_hist_failed": "non riuscito"
 }

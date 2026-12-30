@@ -6,7 +6,8 @@ themselves (see update/src/lib.rs), and dist/SHA256SUMS.txt.
 
 The key file holds the private half of the publisher's key (made once with
 `tutti-cli update-key FILE`); it stays out of the repository. Default:
-~/.tutti/cle-de-publication.txt. Every file of the release must be in dist/.
+~/.tutti/cle-de-publication.txt. Every file of the release must be in dist/, and
+release-notes.txt must have a "## <version>" section (a few lines, in English).
 """
 import hashlib, os, re, subprocess, sys
 
@@ -43,6 +44,18 @@ elif missing:
 body = f"tutti=1\nversion={version}\n"
 for target, name in ASSETS:
     body += f"asset={target}\t{name}\t{sha(name)}\t{os.path.getsize(os.path.join(DIST, name))}\n"
+# What the version brings: the lines under "## <version>" in release-notes.txt, shown by the
+# programs in their updates panel and kept in the history of each computer.
+notes, on = [], False
+for line in open(os.path.join(ROOT, "release-notes.txt"), encoding="utf-8"):
+    if line.startswith("## "):
+        on = line[3:].strip() == version
+    elif on and line.strip():
+        notes.append(line.strip().lstrip("-").strip()[:240])
+if not notes and not only:
+    sys.exit(f"release-notes.txt has nothing under '## {version}'")
+for note in notes[:12]:
+    body += f"note={note}\n"
 tmp = os.path.join(DIST, "tutti-update.body")
 open(tmp, "w", encoding="utf-8", newline="\n").write(body)
 cli = os.path.join(DIST, "tutti-cli.exe" if os.name == "nt" else "tutti-cli")

@@ -85,5 +85,13 @@
   "upd_h": "Updates",
   "upd_none": "This relay is up to date (version {0})",
   "upd_confirm": "Musicians are connected. Updating restarts the relay and cuts them off for a few seconds. Continue?",
-  "upd_auto": "Update automatically when the relay is empty"
+  "upd_auto": "Update automatically when the relay is empty",
+  "upd_checked": "Last check: {0}",
+  "upd_never": "Not checked yet",
+  "upd_check": "Check now",
+  "upd_checking": "Checking…",
+  "upd_check_failed": "The update server could not be reached. Tutti will try again by itself.",
+  "upd_history": "History",
+  "upd_history_none": "No update has been installed on this computer yet.",
+  "upd_hist_failed": "failed"
 }

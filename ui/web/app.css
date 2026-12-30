@@ -561,3 +561,21 @@ html.no-track .pub-count { letter-spacing: 0; }
 /* A new version is out (join screen). */
 .update { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--amber-dim); border-radius: 8px; background: rgba(255,180,84,.06); }
 .update span { flex: 1 1 180px; color: var(--amber-hot); }
+
+/* Updates: the drawer of the join screen and the sign in the top bar of a rehearsal. */
+#updates summary .led { margin-inline-start: 10px; }
+.led.warn { background: var(--amber); box-shadow: 0 0 8px 2px rgba(255,180,84,.5), inset 0 0 2px rgba(255,255,255,.5); }
+.upd-state { font-size: 17px; color: var(--txt); }
+.upd-sub { font-size: 14px; color: var(--dim); }
+.upd-sub.bad { color: var(--amber-hot); }
+.upd-notes { margin: 0; padding-inline-start: 1.2em; font-size: 14px; color: var(--amber-hot); }
+.upd-hh { font-family: var(--f-label); text-transform: uppercase; letter-spacing: .12em; font-size: 13px; color: var(--dim); border-top: 1px solid var(--line-soft); padding-top: 12px; }
+.upd-history { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.upd-history li { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: baseline; }
+.upd-history li b { font-family: var(--f-mono); font-weight: 500; color: var(--amber-hot); }
+.upd-history li span { color: var(--dim); }
+.upd-history li small { grid-column: 1 / -1; color: var(--dim); font-size: 13px; }
+.upd-history li.bad b { color: #ff7a6d; }
+.upd-history li.none { display: block; color: var(--dim); }
+#upd-check { align-self: flex-start; }
+.upd-chip { font-size: 12px; padding: 3px 9px; border: 1px solid var(--amber-dim); border-radius: 999px; color: var(--amber-hot); white-space: nowrap; }

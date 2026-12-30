@@ -85,5 +85,13 @@
   "upd_h": "Cập nhật",
   "upd_none": "Relay này đã là bản mới nhất (phiên bản {0})",
   "upd_confirm": "Đang có nhạc công kết nối. Cập nhật sẽ khởi động lại relay và ngắt họ vài giây. Tiếp tục?",
-  "upd_auto": "Tự động cập nhật khi relay trống"
+  "upd_auto": "Tự động cập nhật khi relay trống",
+  "upd_checked": "Lần kiểm tra gần nhất: {0}",
+  "upd_never": "Chưa kiểm tra",
+  "upd_check": "Kiểm tra ngay",
+  "upd_checking": "Đang kiểm tra…",
+  "upd_check_failed": "Không kết nối được máy chủ cập nhật. Tutti sẽ tự thử lại.",
+  "upd_history": "Lịch sử",
+  "upd_history_none": "Chưa có bản cập nhật nào được cài trên máy tính này.",
+  "upd_hist_failed": "thất bại"
 }

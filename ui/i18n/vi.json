@@ -158,5 +158,15 @@
   "upd_do": "Cập nhật",
   "upd_get": "Tải về",
   "upd_busy": "Đang cập nhật, sẽ khởi động lại trong giây lát…",
-  "upd_failed": "Cập nhật thất bại. Hãy thử lại sau."
+  "upd_failed": "Cập nhật thất bại. Hãy thử lại sau.",
+  "upd_h": "Cập nhật",
+  "upd_uptodate": "đã mới nhất",
+  "upd_checked": "Lần kiểm tra gần nhất: {0}",
+  "upd_never": "Chưa kiểm tra",
+  "upd_check": "Kiểm tra ngay",
+  "upd_checking": "Đang kiểm tra…",
+  "upd_check_failed": "Không kết nối được máy chủ cập nhật. Tutti sẽ tự thử lại.",
+  "upd_history": "Lịch sử",
+  "upd_history_none": "Chưa có bản cập nhật nào được cài trên máy tính này.",
+  "upd_hist_failed": "thất bại"
 }

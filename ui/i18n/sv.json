@@ -158,5 +158,15 @@
   "upd_do": "Uppdatera",
   "upd_get": "Ladda ner",
   "upd_busy": "Uppdaterar, startar om strax…",
-  "upd_failed": "Uppdateringen misslyckades. Försök igen senare."
+  "upd_failed": "Uppdateringen misslyckades. Försök igen senare.",
+  "upd_h": "Uppdateringar",
+  "upd_uptodate": "uppdaterad",
+  "upd_checked": "Senaste kontroll: {0}",
+  "upd_never": "Inte kontrollerat än",
+  "upd_check": "Kontrollera nu",
+  "upd_checking": "Kontrollerar…",
+  "upd_check_failed": "Uppdateringsservern kunde inte nås. Tutti försöker igen av sig självt.",
+  "upd_history": "Historik",
+  "upd_history_none": "Ingen uppdatering har installerats på den här datorn än.",
+  "upd_hist_failed": "misslyckades"
 }

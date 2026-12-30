@@ -85,5 +85,13 @@
   "upd_h": "Pembaruan",
   "upd_none": "Relay ini sudah versi terbaru (versi {0})",
   "upd_confirm": "Ada musisi yang terhubung. Pembaruan memulai ulang relay dan memutus mereka beberapa detik. Lanjutkan?",
-  "upd_auto": "Perbarui otomatis saat relay kosong"
+  "upd_auto": "Perbarui otomatis saat relay kosong",
+  "upd_checked": "Pemeriksaan terakhir: {0}",
+  "upd_never": "Belum diperiksa",
+  "upd_check": "Periksa sekarang",
+  "upd_checking": "Memeriksa…",
+  "upd_check_failed": "Server pembaruan tidak dapat dihubungi. Tutti akan mencoba lagi sendiri.",
+  "upd_history": "Riwayat",
+  "upd_history_none": "Belum ada pembaruan yang dipasang di komputer ini.",
+  "upd_hist_failed": "gagal"
 }

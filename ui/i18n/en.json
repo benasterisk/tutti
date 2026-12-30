@@ -158,5 +158,15 @@
   "upd_do": "Update",
   "upd_get": "Download",
   "upd_busy": "Updating, restarting in a moment…",
-  "upd_failed": "The update failed. Try again later."
+  "upd_failed": "The update failed. Try again later.",
+  "upd_h": "Updates",
+  "upd_uptodate": "up to date",
+  "upd_checked": "Last check: {0}",
+  "upd_never": "Not checked yet",
+  "upd_check": "Check now",
+  "upd_checking": "Checking…",
+  "upd_check_failed": "The update server could not be reached. Tutti will try again by itself.",
+  "upd_history": "History",
+  "upd_history_none": "No update has been installed on this computer yet.",
+  "upd_hist_failed": "failed"
 }

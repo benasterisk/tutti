@@ -946,6 +946,7 @@ function initTalk() {
   // ── the public directory: relays and rooms open to everyone ──
   $("public-btn").onclick = () => { $("public-sheet").hidden = false; drawDirectory(); };
   $("update-btn").onclick = askUpdate;
+  $("upd-check").onclick = () => { $("upd-check").disabled = true; $("upd-checked").textContent = t("upd_checking"); api("/api/update", { check: true }).catch(() => {}); };
   $("public-refresh").onclick = drawDirectory;
   $("public-close").onclick = () => { $("public-sheet").hidden = true; };
   // ── the room's master lists it in the directory, or not ──
@@ -1055,16 +1056,43 @@ function drawDesk(st) {
 // A new version is out: the join screen says so. One click fetches it and starts
 // the program again; where the program cannot replace itself, the click opens the file.
 let updateLink = "";
+let updateDrawn = "";
 function drawUpdate(u) {
   const band = $("update-band");
   if (!band) return;
-  band.hidden = !(u && u.latest && u.mode);
-  if (band.hidden) return;
-  updateLink = u.link || "";
-  const busy = u.phase === "busy" || u.phase === "done";
-  $("update-text").textContent = u.phase === "failed" ? t("upd_failed") : busy ? t("upd_busy") : t("upd_available", u.latest);
-  $("update-btn").textContent = u.mode === "auto" ? t("upd_do") : t("upd_get");
-  $("update-btn").hidden = busy;
+  // The state is polled several times a second: the page is touched only when it changes.
+  const print = JSON.stringify(u || null) + lang;
+  if (print === updateDrawn) return;
+  updateDrawn = print;
+  u = u || {};
+  const out = !!(u.latest && u.mode), busy = u.phase === "busy" || u.phase === "done";
+  band.hidden = !out;
+  if (out) {
+    updateLink = u.link || "";
+    $("update-text").textContent = u.phase === "failed" ? t("upd_failed") : busy ? t("upd_busy") : t("upd_available", u.latest);
+    $("update-btn").textContent = u.mode === "auto" ? t("upd_do") : t("upd_get");
+    $("update-btn").hidden = busy;
+  }
+  // During a rehearsal: a discreet sign only, the update waits for the end of the session.
+  $("upd-chip").hidden = !out;
+  $("upd-chip").textContent = out ? t("upd_available", u.latest) : "";
+
+  // The drawer: where this copy stands, the last check, and what was installed here.
+  const when = (at) => new Date(at * 1000).toLocaleString(lang, { dateStyle: "medium", timeStyle: "short" });
+  $("upd-led").classList.toggle("on", !out && !u.error && !!u.checked);
+  $("upd-led").classList.toggle("warn", out);
+  $("upd-state").textContent = busy ? t("upd_busy") : out ? t("upd_available", u.latest) : `Tutti ${u.current || ""}` + (u.checked && !u.error ? ` · ${t("upd_uptodate")}` : "");
+  const notes = $("upd-notes");
+  notes.hidden = !(out && (u.notes || []).length);
+  notes.innerHTML = (u.notes || []).map((n) => `<li>${escapeHtml(n)}</li>`).join("");
+  $("upd-checked").textContent = u.checking ? t("upd_checking") : u.error ? t("upd_check_failed") : u.checked ? t("upd_checked", when(u.checked)) : t("upd_never");
+  $("upd-checked").classList.toggle("bad", !u.checking && !!u.error);
+  $("upd-check").hidden = !u.watching;
+  $("upd-check").disabled = !!u.checking || busy;
+  const past = u.history || [];
+  $("upd-history").innerHTML = past.length
+    ? past.map((p) => `<li${p.ok ? "" : ' class="bad"'}><b>${escapeHtml(p.from)} → ${escapeHtml(p.to)}</b><span>${escapeHtml(when(p.at))}${p.ok ? "" : " · " + escapeHtml(t("upd_hist_failed"))}</span>${p.detail ? `<small>${escapeHtml(p.detail)}</small>` : ""}</li>`).join("")
+    : `<li class="none">${escapeHtml(t("upd_history_none"))}</li>`;
 }
 function askUpdate() {
   // On a phone the browser fetches the file, and Android asks before installing it.

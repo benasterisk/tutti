@@ -85,5 +85,13 @@
   "upd_h": "Aktualizacje",
   "upd_none": "Ten przekaźnik jest aktualny (wersja {0})",
   "upd_confirm": "Muzycy są połączeni. Aktualizacja uruchomi przekaźnik ponownie i rozłączy ich na kilka sekund. Kontynuować?",
-  "upd_auto": "Aktualizuj automatycznie, gdy przekaźnik jest pusty"
+  "upd_auto": "Aktualizuj automatycznie, gdy przekaźnik jest pusty",
+  "upd_checked": "Ostatnie sprawdzenie: {0}",
+  "upd_never": "Jeszcze nie sprawdzono",
+  "upd_check": "Sprawdź teraz",
+  "upd_checking": "Sprawdzanie…",
+  "upd_check_failed": "Nie udało się połączyć z serwerem aktualizacji. Tutti spróbuje ponownie samo.",
+  "upd_history": "Historia",
+  "upd_history_none": "Na tym komputerze nie zainstalowano jeszcze żadnej aktualizacji.",
+  "upd_hist_failed": "niepowodzenie"
 }

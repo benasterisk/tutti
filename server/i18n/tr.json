@@ -85,5 +85,13 @@
   "upd_h": "Güncellemeler",
   "upd_none": "Bu aktarıcı güncel (sürüm {0})",
   "upd_confirm": "Bağlı müzisyenler var. Güncelleme aktarıcıyı yeniden başlatır ve onları birkaç saniye keser. Devam edilsin mi?",
-  "upd_auto": "Aktarıcı boşken otomatik güncelle"
+  "upd_auto": "Aktarıcı boşken otomatik güncelle",
+  "upd_checked": "Son denetim: {0}",
+  "upd_never": "Henüz denetlenmedi",
+  "upd_check": "Şimdi denetle",
+  "upd_checking": "Denetleniyor…",
+  "upd_check_failed": "Güncelleme sunucusuna ulaşılamadı. Tutti kendiliğinden yeniden deneyecek.",
+  "upd_history": "Geçmiş",
+  "upd_history_none": "Bu bilgisayara henüz hiçbir güncelleme kurulmadı.",
+  "upd_hist_failed": "başarısız"
 }
