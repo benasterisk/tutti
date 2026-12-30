@@ -14,6 +14,7 @@
   "audio_system": "Système audio",
   "input_card": "Carte d'entrée",
   "output_card": "Carte de sortie",
+  "output_pair": "Canaux de sortie",
   "card_buffer": "Tampon de la carte",
   "driver_choice": "Choix du pilote",
   "smp": "éch.",

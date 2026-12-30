@@ -270,8 +270,13 @@ fn serve(mut s: TcpStream, hub: &Hub) -> std::io::Result<()> {
         ("GET", "/api/devices") => {
             let host = param("host").filter(|h| !h.is_empty());
             let input = param("input").filter(|h| !h.is_empty());
+            let output = param("output").filter(|h| !h.is_empty());
             let (inputs, outputs) = tutti_core::devices(host.as_deref());
+            let (in_names, out_names) = tutti_core::channel_names(host.as_deref(), input.as_deref());
             json!({
+                "in_names": in_names,
+                "out_names": out_names,
+                "out_channels": tutti_core::output_channels(host.as_deref(), output.as_deref()),
                 "hosts": tutti_core::hosts(),
                 "inputs": inputs,
                 "outputs": outputs,
@@ -479,6 +484,7 @@ fn config_from(v: &Value) -> Config {
         host: optional("host"),
         input: optional("input"),
         output: optional("output"),
+        out_pair: v["out_pair"].as_u64().unwrap_or(0) as usize,
         channels,
         buffer: v["buffer"].as_u64().filter(|b| *b > 0).map(|b| b as u32),
         codec: tutti_core::Codec::parse(v["codec"].as_str().unwrap_or("auto")),

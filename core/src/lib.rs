@@ -18,6 +18,6 @@ mod qos;
 pub mod track;
 
 pub use codec::Codec;
-pub use audio::{devices, hosts, input_channels};
+pub use audio::{channel_names, devices, hosts, input_channels, output_channels};
 pub use engine::{Knock, ChatLine, Config, Engine, InputCfg, InputState, PeerView, Shared, TrackState};
 pub use tutti_proto as proto;

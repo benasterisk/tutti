@@ -14,6 +14,7 @@
   "audio_system": "ระบบเสียง",
   "input_card": "อุปกรณ์อินพุต",
   "output_card": "อุปกรณ์เอาต์พุต",
+  "output_pair": "ช่องสัญญาณขาออก",
   "card_buffer": "บัฟเฟอร์ของอุปกรณ์",
   "driver_choice": "ไดรเวอร์เริ่มต้น",
   "smp": "smp",

@@ -14,6 +14,7 @@
   "audio_system": "Sistem audio",
   "input_card": "Perangkat input",
   "output_card": "Perangkat output",
+  "output_pair": "Kanal keluaran",
   "card_buffer": "Buffer perangkat",
   "driver_choice": "Driver default",
   "smp": "smp",

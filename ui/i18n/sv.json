@@ -14,6 +14,7 @@
   "audio_system": "Ljudsystem",
   "input_card": "Ingångsenhet",
   "output_card": "Utgångsenhet",
+  "output_pair": "Utgångskanaler",
   "card_buffer": "Enhetens buffert",
   "driver_choice": "Standarddrivrutin",
   "smp": "smp",

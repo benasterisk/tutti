@@ -93,6 +93,7 @@ fn main() {
                 host: opt(&args, "--host"),
                 input: opt(&args, "--input"),
                 output: opt(&args, "--output"),
+                out_pair: opt(&args, "--out-pair").and_then(|s| s.parse().ok()).unwrap_or(0),
                 channels: opt(&args, "--channels")
                     .map(|v| {
                         v.split(',')

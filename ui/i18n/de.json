@@ -14,6 +14,7 @@
   "audio_system": "Audiosystem",
   "input_card": "Eingabegerät",
   "output_card": "Ausgabegerät",
+  "output_pair": "Ausgangskanäle",
   "card_buffer": "Gerätepuffer",
   "driver_choice": "Standardtreiber",
   "smp": "Smp",

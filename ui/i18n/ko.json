@@ -14,6 +14,7 @@
   "audio_system": "오디오 시스템",
   "input_card": "입력 장치",
   "output_card": "출력 장치",
+  "output_pair": "출력 채널",
   "card_buffer": "장치 버퍼",
   "driver_choice": "드라이버 기본값",
   "smp": "샘플",

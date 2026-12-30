@@ -14,6 +14,7 @@
   "audio_system": "Audiosysteem",
   "input_card": "Ingangsapparaat",
   "output_card": "Uitgangsapparaat",
+  "output_pair": "Uitgangskanalen",
   "card_buffer": "Buffer van het apparaat",
   "driver_choice": "Standaarddriver",
   "smp": "smp",

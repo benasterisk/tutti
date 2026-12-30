@@ -14,6 +14,7 @@
   "audio_system": "نظام الصوت",
   "input_card": "جهاز الإدخال",
   "output_card": "جهاز الإخراج",
+  "output_pair": "قنوات الإخراج",
   "card_buffer": "مخزن الكارت المؤقت",
   "driver_choice": "اختيار التعريف",
   "smp": "عينة",

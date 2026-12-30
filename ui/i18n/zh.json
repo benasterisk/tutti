@@ -14,6 +14,7 @@
   "audio_system": "音频系统",
   "input_card": "输入设备",
   "output_card": "输出设备",
+  "output_pair": "输出通道",
   "card_buffer": "声卡缓冲",
   "driver_choice": "默认驱动",
   "smp": "采样",

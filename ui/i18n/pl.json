@@ -14,6 +14,7 @@
   "audio_system": "System audio",
   "input_card": "Urządzenie wejściowe",
   "output_card": "Urządzenie wyjściowe",
+  "output_pair": "Kanały wyjściowe",
   "card_buffer": "Bufor karty",
   "driver_choice": "Sterownik domyślny",
   "smp": "prób.",

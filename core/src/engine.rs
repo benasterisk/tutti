@@ -39,6 +39,8 @@ pub struct Config {
     pub host: Option<String>,
     pub input: Option<String>,
     pub output: Option<String>,
+    /// Which pair of output channels plays the mix: 0 for channels 1-2, 1 for 3-4, and so on.
+    pub out_pair: usize,
     /// A bass and a guitar plugged into the same sound card are two entries here.
     pub channels: Vec<InputCfg>,
     /// Requested device buffer in samples; `None` lets the driver decide.
@@ -66,6 +68,7 @@ impl Default for Config {
             host: None,
             input: None,
             output: None,
+            out_pair: 0,
             channels: vec![InputCfg { channel: 0, name: String::new(), instrument: proto::INSTRUMENT_OTHER }],
             buffer: None,
             codec: Codec::Auto,

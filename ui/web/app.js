@@ -82,7 +82,7 @@ async function api(path, body) {
 
 const defaults = {
   name: "", instrument: 0, room: "", server: "",
-  host: "", input: "", output: "", buffer: 0, channel: 0, frame: 128, codec: "auto", echo: false, extras: [],
+  host: "", input: "", output: "", outPair: 0, buffer: 0, channel: 0, frame: 128, codec: "auto", echo: false, extras: [],
   camera: "", cameraLabel: "", facing: "user",
   rooms: {},          // protected rooms we hold the secret of: "server|room" -> { key, owner }
   inviteAsk: false,
@@ -159,6 +159,9 @@ async function copyText(text) {
 // ───────────────────────── the join screen ─────────────────────────
 
 let channelCount = 1;
+// The names the driver gives to its channels (ASIO only); empty otherwise.
+let channelNames = [];
+const channelLabel = (i) => (channelNames[i] ? `${i + 1} · ${channelNames[i]}` : t("input_n", i + 1));
 
 function drawInstrumentPicker() {
   $("f-instrument").innerHTML = [0, 1, 2, 3, 4, 5].map((i) =>
@@ -194,14 +197,24 @@ const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", 
 async function loadDevices() {
   let d;
   try {
-    d = await api(`/api/devices?host=${encodeURIComponent(settings.host)}&input=${encodeURIComponent(settings.input)}`);
+    d = await api(`/api/devices?host=${encodeURIComponent(settings.host)}&input=${encodeURIComponent(settings.input)}&output=${encodeURIComponent(settings.output)}`);
   } catch (e) { return; }
   fillSelect($("f-host"), d.hosts.map((h) => [h, h]), settings.host, t("default"));
   fillSelect($("f-input"), d.inputs.map((h) => [h, h]), settings.input, t("default"));
   fillSelect($("f-output"), d.outputs.map((h) => [h, h]), settings.output, t("default"));
   channelCount = Math.max(1, d.channels || 1);
-  const chans = Array.from({ length: channelCount }, (_, i) => [i, t("input_n", i + 1)]);
+  channelNames = d.in_names || [];
+  const chans = Array.from({ length: channelCount }, (_, i) => [i, channelLabel(i)]);
   fillSelect($("f-channel"), chans, Math.min(settings.channel, channelCount - 1));
+  // A card with more than two outputs: which pair plays the mix.
+  const pairs = Math.floor((d.out_channels || 0) / 2), outNames = d.out_names || [];
+  $("f-outpair-field").hidden = pairs < 2;
+  if (pairs < 2) settings.outPair = 0;
+  else {
+    const label = (n) => `${2 * n + 1}–${2 * n + 2}` + (outNames[2 * n] ? ` · ${outNames[2 * n]}${outNames[2 * n + 1] ? " / " + outNames[2 * n + 1] : ""}` : "");
+    settings.outPair = Math.min(settings.outPair || 0, pairs - 1);
+    fillSelect($("f-outpair"), Array.from({ length: pairs }, (_, n) => [n, label(n)]), settings.outPair);
+  }
   renderExtras();
 }
 
@@ -213,7 +226,7 @@ function renderExtras() {
     row.className = "extra";
     row.innerHTML = `<select data-k="channel"></select><input data-k="name" maxlength="24" placeholder="${escapeHtml(t("extra_name_ph"))}"><select data-k="instrument"></select><button type="button" title="${escapeHtml(t("remove"))}">×</button>`;
     const [ch, name, ins, del] = row.children;
-    fillSelect(ch, Array.from({ length: channelCount }, (_, n) => [n, t("input_n", n + 1)]), Math.min(x.channel, channelCount - 1));
+    fillSelect(ch, Array.from({ length: channelCount }, (_, n) => [n, channelLabel(n)]), Math.min(x.channel, channelCount - 1));
     fillSelect(ins, [0, 1, 2, 3, 4, 5].map((n) => [n, insLabel(n)]), x.instrument);
     name.value = x.name;
     ch.onchange = () => { x.channel = +ch.value; };
@@ -243,7 +256,8 @@ function initJoin() {
   $("f-echo").checked = settings.echo;
   $("f-host").onchange = () => { settings.host = $("f-host").value; settings.input = settings.output = ""; loadDevices(); };
   $("f-input").onchange = () => { settings.input = $("f-input").value; loadDevices(); };
-  $("f-output").onchange = () => { settings.output = $("f-output").value; };
+  $("f-output").onchange = () => { settings.output = $("f-output").value; loadDevices(); };
+  $("f-outpair").onchange = () => { settings.outPair = +$("f-outpair").value; };
   $("add-extra").onclick = () => {
     const used = [settings.channel, ...settings.extras.map((x) => x.channel)];
     let free = 0;
@@ -364,6 +378,7 @@ async function join(e) {
     name: $("f-name").value.trim(), room: $("f-room").value.trim(), server: $("f-server").value.trim(),
     buffer: +$("f-buffer").value, frame: +$("f-frame").value, codec: $("f-codec").value || "auto", echo: $("f-echo").checked,
     channel: +($("f-channel").value || 0),
+    outPair: $("f-outpair-field").hidden ? 0 : +($("f-outpair").value || 0),
   });
   // A protected room: the secret we hold, or a new one if we are creating the room.
   let secret = { key: "", owner: false };
@@ -383,7 +398,7 @@ async function join(e) {
       ...(!secret.key && settings.listed && settings.listed[roomId(settings.server, settings.room)] ? { room_public: true, room_about: settings.listed[roomId(settings.server, settings.room)].about } : {}),
       server: settings.server, room: settings.room, name: settings.name, echo: settings.echo,
       frame: settings.frame, codec: settings.codec, redundancy: true, host: settings.host, input: settings.input, output: settings.output,
-      buffer: settings.buffer,
+      out_pair: settings.outPair || 0, buffer: settings.buffer,
       channels: [{ channel: settings.channel, name: "", instrument: settings.instrument },
                  ...settings.extras.map((x) => ({ channel: x.channel, name: x.name, instrument: x.instrument }))],
     });
@@ -1124,7 +1139,7 @@ const demo = { joined: params.get("demo") !== "join", t: 0, master: 1, chat: [
 ].map((p) => ({ ...p, gain: 1, pan: 0, mute: false, solo: false })) };
 
 function demoApi(path, body) {
-  if (path.startsWith("/api/devices")) return { hosts: ["ASIO", "WASAPI"], inputs: ["GCS-5"], outputs: ["GCS-5"], channels: 6 };
+  if (path.startsWith("/api/devices")) return { hosts: ["ASIO", "WASAPI"], inputs: ["GCS-5"], outputs: ["GCS-5"], channels: 6, in_names: ["CH 1", "CH 2", "INST", "SOUND PAD", "USB L", "USB R"], out_channels: 4, out_names: ["MAIN L", "MAIN R", "USB L", "USB R"] };
   if (path === "/api/join") { demo.joined = true; demo.me = body; return { ok: true }; }
   if (path === "/api/leave") { demo.joined = false; return { ok: true }; }
   if (path === "/api/room") { demo.room = body; return { ok: true }; }

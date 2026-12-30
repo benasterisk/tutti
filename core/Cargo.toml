@@ -22,6 +22,8 @@ windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Network
 # Desktop: WASAPI / ASIO / CoreAudio / ALSA / JACK through cpal.
 [target.'cfg(not(target_os = "android"))'.dependencies]
 cpal = "0.15"
+# Only for the names of the ASIO channels, which cpal does not give (same crate as cpal uses).
+asio-sys = { version = "0.2", optional = true }
 
 # Android: Oboe directly, to ask for the low-latency path (cpal does not).
 [target.'cfg(target_os = "android")'.dependencies]
@@ -30,5 +32,5 @@ oboe = { version = "0.6", features = ["shared-stdcxx"] }
 
 [features]
 # ASIO needs the Steinberg ASIO SDK and libclang at build time (see build-asio.cmd).
-asio = ["cpal/asio"]
+asio = ["cpal/asio", "dep:asio-sys"]
 jack = ["cpal/jack"]

@@ -14,6 +14,7 @@
   "audio_system": "Ses sistemi",
   "input_card": "Giriş aygıtı",
   "output_card": "Çıkış aygıtı",
+  "output_pair": "Çıkış kanalları",
   "card_buffer": "Kart tamponu",
   "driver_choice": "Sürücü seçimi",
   "smp": "örn.",

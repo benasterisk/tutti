@@ -16,21 +16,69 @@ pub fn hosts() -> Vec<String> {
     cpal::available_hosts().iter().map(|h| h.name().to_string()).collect()
 }
 
-fn host_named(name: Option<&str>) -> cpal::Host {
-    if let Some(n) = name {
-        for id in cpal::available_hosts() {
-            if id.name() == n {
-                if let Ok(h) = cpal::host_from_id(id) {
-                    return h;
-                }
-            }
-        }
+/// Runs `f` on the one thread that talks to the audio system, and waits for its result.
+///
+/// ASIO drivers are COM objects: the thread that first lists them initialises COM, and a
+/// driver can only be loaded from a thread where that was done. The page's requests each
+/// come on a short-lived thread, so the first listing worked and every later one came back
+/// empty. Streams are kept on this thread too (see `Kept`).
+fn on_audio<R: Send + 'static>(f: impl FnOnce() -> R + Send + 'static) -> R {
+    type Job = Box<dyn FnOnce() + Send>;
+    static TX: std::sync::OnceLock<std::sync::Mutex<std::sync::mpsc::Sender<Job>>> = std::sync::OnceLock::new();
+    let tx = TX.get_or_init(|| {
+        let (tx, rx) = std::sync::mpsc::channel::<Job>();
+        std::thread::Builder::new()
+            .name("tutti-audio".into())
+            .spawn(move || rx.into_iter().for_each(|job| job()))
+            .expect("audio thread");
+        std::sync::Mutex::new(tx)
+    });
+    let (back, result) = std::sync::mpsc::channel();
+    tx.lock().unwrap().send(Box::new(move || drop(back.send(f())))).expect("audio thread");
+    result.recv().expect("audio thread")
+}
+
+thread_local! {
+    /// One host per audio system for the whole run. With ASIO, a second host would not know
+    /// which driver the first has loaded, and listing would unload the driver in use.
+    static HOSTS: std::cell::RefCell<Vec<(String, std::rc::Rc<cpal::Host>)>> = const { std::cell::RefCell::new(Vec::new()) };
+    /// The open streams (they must not leave their thread), by ticket.
+    static STREAMS: std::cell::RefCell<Vec<(u64, Box<dyn std::any::Any>)>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// Closes its streams when dropped.
+struct Kept(u64);
+
+impl Drop for Kept {
+    fn drop(&mut self) {
+        let id = self.0;
+        on_audio(move || STREAMS.with(|s| s.borrow_mut().retain(|(i, _)| *i != id)));
     }
-    cpal::default_host()
+}
+
+/// Only on the audio thread.
+fn host_named(name: Option<&str>) -> std::rc::Rc<cpal::Host> {
+    let id = name
+        .and_then(|n| cpal::available_hosts().into_iter().find(|id| id.name() == n))
+        .unwrap_or_else(|| cpal::default_host().id());
+    HOSTS.with(|hosts| {
+        let mut hosts = hosts.borrow_mut();
+        if let Some((_, h)) = hosts.iter().find(|(n, _)| n == id.name()) {
+            return h.clone();
+        }
+        let h = std::rc::Rc::new(cpal::host_from_id(id).unwrap_or_else(|_| cpal::default_host()));
+        hosts.push((id.name().to_string(), h.clone()));
+        h
+    })
 }
 
 /// (inputs, outputs) of an audio system.
 pub fn devices(host: Option<&str>) -> (Vec<String>, Vec<String>) {
+    let host = host.map(str::to_string);
+    on_audio(move || devices_here(host.as_deref()))
+}
+
+fn devices_here(host: Option<&str>) -> (Vec<String>, Vec<String>) {
     let h = host_named(host);
     let names = |it: Result<cpal::InputDevices<cpal::Devices>, cpal::DevicesError>| {
         it.map(|d| d.filter_map(|x| x.name().ok()).collect()).unwrap_or_default()
@@ -40,6 +88,11 @@ pub fn devices(host: Option<&str>) -> (Vec<String>, Vec<String>) {
 
 /// Number of channels the input device offers at 48 kHz (0 if it cannot be opened).
 pub fn input_channels(host: Option<&str>, input: Option<&str>) -> usize {
+    let (host, input) = (host.map(str::to_string), input.map(str::to_string));
+    on_audio(move || input_channels_here(host.as_deref(), input.as_deref()))
+}
+
+fn input_channels_here(host: Option<&str>, input: Option<&str>) -> usize {
     let h = host_named(host);
     let dev = input
         .and_then(|w| h.input_devices().ok()?.find(|d| d.name().ok().as_deref() == Some(w)))
@@ -48,6 +101,65 @@ pub fn input_channels(host: Option<&str>, input: Option<&str>) -> usize {
         .and_then(|c| pick(c, None))
         .map(|c| c.channels() as usize)
         .unwrap_or(0)
+}
+
+/// Number of channels the output device offers at 48 kHz (0 if it cannot be opened).
+pub fn output_channels(host: Option<&str>, output: Option<&str>) -> usize {
+    let (host, output) = (host.map(str::to_string), output.map(str::to_string));
+    on_audio(move || {
+        let h = host_named(host.as_deref());
+        let dev = output
+            .as_deref()
+            .and_then(|w| h.output_devices().ok()?.find(|d| d.name().ok().as_deref() == Some(w)))
+            .or_else(|| h.default_output_device());
+        dev.and_then(|d| d.supported_output_configs().ok().map(|c| c.collect::<Vec<_>>()))
+            .and_then(|c| pick(c, None))
+            .map(|c| c.channels() as usize)
+            .unwrap_or(0)
+    })
+}
+
+/// The names the driver gives to its input and output channels ("CH 1", "MAIN L"...).
+/// Only ASIO has them; both lists are empty elsewhere, and the page then numbers the channels.
+pub fn channel_names(host: Option<&str>, input: Option<&str>) -> (Vec<String>, Vec<String>) {
+    #[cfg(all(windows, feature = "asio"))]
+    {
+        let (host, input) = (host.map(str::to_string), input.map(str::to_string));
+        return on_audio(move || {
+            let h = host_named(host.as_deref());
+            if h.id().name() != "ASIO" {
+                return (Vec::new(), Vec::new());
+            }
+            // Holding the device keeps its driver loaded while it is asked.
+            let dev = input
+                .as_deref()
+                .and_then(|w| h.input_devices().ok()?.find(|d| d.name().ok().as_deref() == Some(w)))
+                .or_else(|| h.default_input_device());
+            let Some(dev) = dev else { return (Vec::new(), Vec::new()) };
+            let count = |c: Option<Vec<cpal::SupportedStreamConfigRange>>| c.and_then(|c| pick(c, None)).map(|c| c.channels() as usize).unwrap_or(0);
+            let ins = count(dev.supported_input_configs().ok().map(|c| c.collect()));
+            let outs = count(dev.supported_output_configs().ok().map(|c| c.collect()));
+            let names = |is_input: bool, n: usize| -> Vec<String> {
+                use asio_sys::bindings::asio_import as ai;
+                (0..n)
+                    .map(|c| {
+                        let mut info = ai::ASIOChannelInfo { channel: c as _, isInput: is_input as _, isActive: 0, channelGroup: 0, type_: 0, name: [0; 32] };
+                        if unsafe { ai::ASIOGetChannelInfo(&mut info) } != 0 {
+                            return String::new();
+                        }
+                        // Drivers write these names in the system's 8-bit code page; Latin-1 is close enough.
+                        info.name.iter().take_while(|b| **b != 0).map(|b| *b as u8 as char).collect::<String>().trim().to_string()
+                    })
+                    .collect()
+            };
+            (names(true, ins), names(false, outs))
+        });
+    }
+    #[allow(unreachable_code)]
+    {
+        let _ = (host, input);
+        (Vec::new(), Vec::new())
+    }
 }
 
 fn pick(
@@ -76,6 +188,13 @@ fn pick(
 }
 
 pub(crate) fn open(config: &Config, capture: Capture, playback: Playback) -> Result<Opened, String> {
+    let config = config.clone();
+    let (ticket, host, input, output) = on_audio(move || open_here(&config, capture, playback))?;
+    Ok(Opened { keep: Box::new(Kept(ticket)), host, input, output })
+}
+
+/// Opens the streams, keeps them on this thread, and returns their ticket and the names in use.
+fn open_here(config: &Config, capture: Capture, playback: Playback) -> Result<(u64, String, String, String), String> {
     let host = host_named(config.host.as_deref());
     let find = |want: &Option<String>, input: bool| -> Result<cpal::Device, String> {
         if let Some(w) = want {
@@ -92,12 +211,19 @@ pub(crate) fn open(config: &Config, capture: Capture, playback: Playback) -> Res
             .ok_or_else(|| format!("Aucun périphérique {}", if input { "d'entrée" } else { "de sortie" }))
     };
     let in_dev = find(&config.input, true)?;
-    let out_dev = find(&config.output, false)?;
+    // ASIO: one driver serves both directions, and its buffers are created together. Two
+    // device objects for the same driver do not know about each other: opening the output
+    // on the second one frees the input buffers the first one still reads (a crash, at the
+    // first or at a later entry). So the output is opened on the very same object.
+    let out_dev = if host.id().name() == "ASIO" { in_dev.clone() } else { find(&config.output, false)? };
 
     let in_cfg = pick(in_dev.supported_input_configs().map_err(|e| format!("Entrée : {e}"))?.collect(), None)
         .ok_or("L'entrée ne propose pas 48 kHz : réglez-la sur 48000 Hz dans les paramètres de son.")?;
-    let out_cfg = pick(out_dev.supported_output_configs().map_err(|e| format!("Sortie : {e}"))?.collect(), Some(2))
+    // The first pair needs two channels; another pair needs all of them open.
+    let out_cfg = pick(out_dev.supported_output_configs().map_err(|e| format!("Sortie : {e}"))?.collect(), if config.out_pair == 0 { Some(2) } else { None })
         .ok_or("La sortie ne propose pas 48 kHz : réglez-la sur 48000 Hz dans les paramètres de son.")?;
+    // A pair the device does not have (another card was chosen since) falls back to the first.
+    let first = if config.out_pair * 2 + 1 < out_cfg.channels() as usize { config.out_pair * 2 } else { 0 };
 
     let buffer = match config.buffer {
         Some(n) => cpal::BufferSize::Fixed(n),
@@ -116,22 +242,20 @@ pub(crate) fn open(config: &Config, capture: Capture, playback: Playback) -> Res
     }
     .map_err(|e| format!("Ouverture de l'entrée : {e}"))?;
     let out_stream = match out_cfg.sample_format() {
-        SampleFormat::F32 => build_out::<f32>(&out_dev, &out_stream_cfg, playback),
-        SampleFormat::I16 => build_out::<i16>(&out_dev, &out_stream_cfg, playback),
-        SampleFormat::I32 => build_out::<i32>(&out_dev, &out_stream_cfg, playback),
-        _ => build_out::<u16>(&out_dev, &out_stream_cfg, playback),
+        SampleFormat::F32 => build_out::<f32>(&out_dev, &out_stream_cfg, playback, first),
+        SampleFormat::I16 => build_out::<i16>(&out_dev, &out_stream_cfg, playback, first),
+        SampleFormat::I32 => build_out::<i32>(&out_dev, &out_stream_cfg, playback, first),
+        _ => build_out::<u16>(&out_dev, &out_stream_cfg, playback, first),
     }
     .map_err(|e| format!("Ouverture de la sortie : {e}"))?;
 
     in_stream.play().map_err(|e| format!("Entrée : {e}"))?;
     out_stream.play().map_err(|e| format!("Sortie : {e}"))?;
 
-    Ok(Opened {
-        keep: Box::new((in_stream, out_stream)),
-        host: host.id().name().to_string(),
-        input: in_dev.name().unwrap_or_default(),
-        output: out_dev.name().unwrap_or_default(),
-    })
+    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+    let ticket = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    STREAMS.with(|s| s.borrow_mut().push((ticket, Box::new((in_stream, out_stream)))));
+    Ok((ticket, host.id().name().to_string(), in_dev.name().unwrap_or_default(), out_dev.name().unwrap_or_default()))
 }
 
 fn build_in<T>(dev: &cpal::Device, cfg: &cpal::StreamConfig, mut cap: Capture) -> Result<cpal::Stream, cpal::BuildStreamError>
@@ -153,7 +277,7 @@ where
     )
 }
 
-fn build_out<T>(dev: &cpal::Device, cfg: &cpal::StreamConfig, mut pb: Playback) -> Result<cpal::Stream, cpal::BuildStreamError>
+fn build_out<T>(dev: &cpal::Device, cfg: &cpal::StreamConfig, mut pb: Playback, first: usize) -> Result<cpal::Stream, cpal::BuildStreamError>
 where
     T: SizedSample + FromSample<f32>,
 {
@@ -166,11 +290,9 @@ where
                 if ch == 1 {
                     frame[0] = T::from_sample((left[i] + right[i]) * 0.5);
                 } else {
-                    frame[0] = T::from_sample(left[i]);
-                    frame[1] = T::from_sample(right[i]);
-                    for s in &mut frame[2..] {
-                        *s = T::EQUILIBRIUM;
-                    }
+                    frame.fill(T::EQUILIBRIUM);
+                    frame[first] = T::from_sample(left[i]);
+                    frame[first + 1] = T::from_sample(right[i]);
                 }
             }
         },

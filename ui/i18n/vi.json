@@ -14,6 +14,7 @@
   "audio_system": "Hệ thống âm thanh",
   "input_card": "Thiết bị đầu vào",
   "output_card": "Thiết bị đầu ra",
+  "output_pair": "Kênh đầu ra",
   "card_buffer": "Buffer của thiết bị",
   "driver_choice": "Driver mặc định",
   "smp": "smp",

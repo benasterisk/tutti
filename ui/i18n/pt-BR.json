@@ -14,6 +14,7 @@
   "audio_system": "Sistema de áudio",
   "input_card": "Dispositivo de entrada",
   "output_card": "Dispositivo de saída",
+  "output_pair": "Canais de saída",
   "card_buffer": "Buffer do dispositivo",
   "driver_choice": "Driver padrão",
   "smp": "amos.",

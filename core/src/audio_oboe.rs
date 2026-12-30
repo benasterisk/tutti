@@ -27,6 +27,14 @@ pub fn input_channels(_host: Option<&str>, _input: Option<&str>) -> usize {
     1
 }
 
+pub fn output_channels(_host: Option<&str>, _output: Option<&str>) -> usize {
+    2
+}
+
+pub fn channel_names(_host: Option<&str>, _input: Option<&str>) -> (Vec<String>, Vec<String>) {
+    (Vec::new(), Vec::new())
+}
+
 struct In {
     cap: Capture,
 }
