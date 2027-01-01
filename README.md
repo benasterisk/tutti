@@ -79,7 +79,7 @@ then open the address shown. Add `&demo` to the address for a dummy console fill
 ## Known limitations
 
 - **Sound never verified on macOS or on desktop Linux with a real sound card**: the clients there are compiled, launched and tested with bots; the macOS VM has no audio device.
-- **Apple Silicon**: the universal binary contains the ARM part, which has not run on any M1/M2 Mac.
+- **Apple Silicon**: the universal binary contains the ARM part, tried on an M1 Mac with a local relay and bots (Opus and PCM, no loss), not yet with a real sound card.
 - **Real camera not tried**: the video chain is verified with a test pattern.
 - **ASIO never tried with a real interface** (built against the SDK, tested in WASAPI).
 - Musicians' names and instruments are not encrypted, even in a protected room.

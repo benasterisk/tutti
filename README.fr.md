@@ -79,7 +79,7 @@ puis ouvrir l'adresse affichée. Ajouter `&demo` à l'adresse pour une console f
 ## Limites connues
 
 - **Son jamais vérifié sur macOS ni sur Linux de bureau avec une vraie carte son** : les clients y sont compilés, lancés et testés avec des bots ; la VM macOS n'a aucun périphérique audio.
-- **Apple Silicon** : le binaire universel contient la partie ARM, qui n'a tourné sur aucun Mac M1/M2.
+- **Apple Silicon** : le binaire universel contient la partie ARM, essayée sur un Mac M1 avec un relais local et des bots (Opus et PCM, aucune perte), pas encore avec une vraie carte son.
 - **Caméra réelle non essayée** : la chaîne vidéo est vérifiée avec une mire de test.
 - **ASIO jamais essayé avec une vraie interface** (construit contre le SDK, testé en WASAPI).
 - Le nom et l'instrument des musiciens ne sont pas chiffrés, même en salon protégé.
